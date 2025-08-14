@@ -1,11 +1,43 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { HeroSection } from '@/components/HeroSection';
+import { AffirmationCard } from '@/components/AffirmationCard';
+import { MoodCheckIn } from '@/components/MoodCheckIn';
+import { VisionBoard } from '@/components/VisionBoard';
+import { QuickPractices } from '@/components/QuickPractices';
 
 const Index = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
+    <div className="min-h-screen bg-gradient-to-br from-background via-muted/30 to-secondary/5">
+      {/* Hero Section */}
+      <HeroSection />
+
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-6 py-12 space-y-8">
+        {/* Daily Focus Row */}
+        <div className="grid lg:grid-cols-2 gap-8">
+          <AffirmationCard 
+            affirmation="I'm rewiring my brain with every conscious choice I make"
+            futureYou="You're becoming someone who trusts her intuition and acts with confidence."
+            userName="Sarah"
+          />
+          <MoodCheckIn />
+        </div>
+
+        {/* Growth & Practice Row */}
+        <div className="grid lg:grid-cols-2 gap-8">
+          <VisionBoard />
+          <QuickPractices />
+        </div>
+
+        {/* Daily Reflection Section */}
+        <div className="bg-card rounded-2xl p-8 border border-border/50 shadow-[var(--shadow-gentle)] text-center">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
+            "Every small step forward is rewiring your brain for healing"
+          </h2>
+          <p className="text-muted-foreground max-w-2xl mx-auto">
+            Your journey of transformation happens one conscious moment at a time. 
+            You're already becoming the person you're meant to be.
+          </p>
+        </div>
       </div>
     </div>
   );

@@ -2,41 +2,67 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
+/* InnerAlly Design System - Healing & Transformation Colors
+All colors MUST be HSL for consistent theming.
 */
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Base colors - soft, calming foundation */
+    --background: 204 100% 98%;
+    --foreground: 221 39% 11%;
 
+    /* Card colors - gentle, welcoming */
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 221 39% 11%;
 
+    /* Popover colors */
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 221 39% 11%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    /* Primary - Healing Teal */
+    --primary: 184 65% 52%;
+    --primary-foreground: 0 0% 98%;
+    --primary-glow: 184 65% 72%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    /* Secondary - Warm Lavender */
+    --secondary: 262 48% 85%;
+    --secondary-foreground: 221 39% 11%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    /* Muted colors - subtle background elements */
+    --muted: 204 44% 96%;
+    --muted-foreground: 221 39% 46%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    /* Accent - Gentle Coral */
+    --accent: 14 89% 78%;
+    --accent-foreground: 221 39% 11%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    /* Success - Growth Green */
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 98%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    /* Destructive kept subtle */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
 
-    --radius: 0.5rem;
+    /* Border and input - gentle boundaries */
+    --border: 204 44% 88%;
+    --input: 204 44% 94%;
+    --ring: 184 65% 52%;
+
+    /* Custom healing gradients */
+    --gradient-healing: linear-gradient(135deg, hsl(184 65% 52%), hsl(262 48% 75%));
+    --gradient-calm: linear-gradient(180deg, hsl(204 100% 98%), hsl(204 44% 96%));
+    --gradient-warm: linear-gradient(135deg, hsl(14 89% 78%), hsl(262 48% 85%));
+
+    /* Shadows for depth and comfort */
+    --shadow-gentle: 0 4px 20px -4px hsl(184 65% 52% / 0.15);
+    --shadow-warm: 0 8px 32px -8px hsl(262 48% 75% / 0.2);
+
+    /* Animation and transitions */
+    --transition-healing: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    --radius: 1rem;
 
     --sidebar-background: 0 0% 98%;
 
