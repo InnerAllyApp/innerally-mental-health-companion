@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { BinauralAudio } from './BinaualAudio';
 
 interface MoodOption {
   emoji: string;
@@ -82,12 +83,15 @@ export const MoodCheckIn = () => {
         </div>
 
         {selectedMood && (
-          <Button 
-            onClick={handleSubmit}
-            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
-          >
-            Record My Mood
-          </Button>
+          <>
+            <Button 
+              onClick={handleSubmit}
+              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+            >
+              Record My Mood
+            </Button>
+            <BinauralAudio selectedMood={selectedMood} isVisible={true} />
+          </>
         )}
       </div>
     </Card>

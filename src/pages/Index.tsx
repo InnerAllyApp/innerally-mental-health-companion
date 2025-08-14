@@ -16,8 +16,7 @@ const Index = () => {
         <div className="grid lg:grid-cols-2 gap-8">
           <AffirmationCard 
             affirmation="I'm rewiring my brain with every conscious choice I make"
-            futureYou="You're becoming someone who trusts her intuition and acts with confidence."
-            userName="Sarah"
+            futureYou="You're becoming someone who trusts their intuition and acts with confidence."
           />
           <MoodCheckIn />
         </div>

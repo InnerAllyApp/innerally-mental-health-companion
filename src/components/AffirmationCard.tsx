@@ -6,10 +6,9 @@ import { Heart, Volume2 } from 'lucide-react';
 interface AffirmationCardProps {
   affirmation: string;
   futureYou: string;
-  userName?: string;
 }
 
-export const AffirmationCard = ({ affirmation, futureYou, userName = "Beautiful Soul" }: AffirmationCardProps) => {
+export const AffirmationCard = ({ affirmation, futureYou }: AffirmationCardProps) => {
   const [isLiked, setIsLiked] = useState(false);
 
   return (
@@ -19,7 +18,7 @@ export const AffirmationCard = ({ affirmation, futureYou, userName = "Beautiful 
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-lg font-semibold text-foreground">
-              Good morning, {userName}
+              Good morning! ✨
             </h3>
             <p className="text-sm text-muted-foreground">
               {new Date().toLocaleDateString('en-US', { 
