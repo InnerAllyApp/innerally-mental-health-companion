@@ -3,10 +3,16 @@ import { AffirmationCard } from '@/components/AffirmationCard';
 import { MoodCheckIn } from '@/components/MoodCheckIn';
 import { VisionBoard } from '@/components/VisionBoard';
 import { QuickPractices } from '@/components/QuickPractices';
+import { AuthButton } from '@/components/AuthButton';
 
 const Index = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted/30 to-secondary/5">
+      {/* Navigation */}
+      <nav className="flex justify-end p-6">
+        <AuthButton />
+      </nav>
+      
       {/* Hero Section */}
       <HeroSection />
 
