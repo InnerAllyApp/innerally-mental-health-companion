@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { BinauralAudio } from './BinaualAudio';
 
 interface MoodOption {
@@ -18,11 +19,26 @@ const moodOptions: MoodOption[] = [
   { emoji: '💙', label: 'Healing', value: 'healing' },
   { emoji: '🌙', label: 'Gentle', value: 'gentle' },
   { emoji: '💭', label: 'Reflective', value: 'reflective' },
+  { emoji: '😔', label: 'Sad', value: 'sad' },
+  { emoji: '😰', label: 'Anxious', value: 'anxious' },
+  { emoji: '😡', label: 'Angry', value: 'angry' },
+  { emoji: '😞', label: 'Depressed', value: 'depressed' },
+  { emoji: '😖', label: 'Overwhelmed', value: 'overwhelmed' },
+  { emoji: '💔', label: 'Hopeless', value: 'hopeless' },
+  { emoji: '😫', label: 'Desperate', value: 'desperate' },
+  { emoji: '🆘', label: 'In Crisis', value: 'crisis' },
 ];
+
+// Crisis moods that trigger immediate support resources
+const crisisMoods = ['hopeless', 'desperate', 'crisis'];
+const concerningMoods = ['depressed', 'overwhelmed', 'anxious'];
 
 export const MoodCheckIn = () => {
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  
+  const isCrisisMood = selectedMood && crisisMoods.includes(selectedMood);
+  const isConcerningMood = selectedMood && concerningMoods.includes(selectedMood);
 
   const handleSubmit = () => {
     if (selectedMood) {
@@ -82,6 +98,43 @@ export const MoodCheckIn = () => {
           ))}
         </div>
 
+        {/* Crisis Support Alert */}
+        {isCrisisMood && (
+          <Alert variant="destructive" className="border-destructive/50 bg-destructive/5">
+            <AlertTitle className="text-destructive font-semibold mb-2">
+              ⚠️ Immediate Support Available
+            </AlertTitle>
+            <AlertDescription className="space-y-2">
+              <p className="text-destructive/90 mb-3">
+                I'm concerned about how you're feeling right now. Please reach out for immediate support.
+              </p>
+              <div className="space-y-1 text-sm">
+                <p className="font-medium text-destructive">Crisis Resources:</p>
+                <p>📞 988 - Suicide & Crisis Lifeline</p>
+                <p>💬 Text HOME to 741741</p>
+                <p>🚨 Call 911 if in immediate danger</p>
+              </div>
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {/* Concerning Mood Support */}
+        {isConcerningMood && !isCrisisMood && (
+          <Alert className="border-amber-500/50 bg-amber-50/50 dark:bg-amber-950/20">
+            <AlertTitle className="text-amber-700 dark:text-amber-400 font-semibold mb-2">
+              💛 You're Not Alone
+            </AlertTitle>
+            <AlertDescription className="text-amber-700/90 dark:text-amber-300/90">
+              <p className="mb-2">
+                It's okay to not feel okay. Your feelings are valid, and support is available.
+              </p>
+              <p className="text-sm">
+                Consider reaching out to: 📞 988 (Crisis Lifeline) • 💬 741741 (Crisis Text Line)
+              </p>
+            </AlertDescription>
+          </Alert>
+        )}
+
         {selectedMood && (
           <>
             <Button 
@@ -90,7 +143,7 @@ export const MoodCheckIn = () => {
             >
               Record My Mood
             </Button>
-            <BinauralAudio selectedMood={selectedMood} isVisible={true} />
+            {!isCrisisMood && <BinauralAudio selectedMood={selectedMood} isVisible={true} />}
           </>
         )}
       </div>
