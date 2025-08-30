@@ -4,6 +4,12 @@ import { MoodCheckIn } from '@/components/MoodCheckIn';
 import { VisionBoard } from '@/components/VisionBoard';
 import { QuickPractices } from '@/components/QuickPractices';
 import { AuthButton } from '@/components/AuthButton';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useAuth } from '@/hooks/useAuth';
+import { useUserSession } from '@/hooks/useUserSession';
 
 const Index = () => {
   return (

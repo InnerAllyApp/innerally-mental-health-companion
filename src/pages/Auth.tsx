@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Github, Mail } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
+import { ensureUserSessionOnLogin } from '@/hooks/useUserSession';
 
 const Auth = () => {
   const [email, setEmail] = useState('');
@@ -71,11 +72,22 @@ const Auth = () => {
 
         if (error) throw error;
 
+        // After successful sign-in, fetch user and update session tracking
+        const { data: { user } } = await supabase.auth.getUser();
+        let prompt = true;
+        if (user) {
+          try {
+            prompt = await ensureUserSessionOnLogin(user.id);
+          } catch (e) {
+            console.warn('Failed to update user_sessions', e);
+          }
+        }
+
         toast({
           title: "Welcome back!",
           description: "You've successfully signed in.",
         });
-        navigate('/');
+        navigate('/', { state: { promptCheckIn: prompt } });
       }
     } catch (error: any) {
       setError(error.message);
