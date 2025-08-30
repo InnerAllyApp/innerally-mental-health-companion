@@ -68,12 +68,78 @@ export type Database = {
         }
         Relationships: []
       }
+      user_sessions: {
+        Row: {
+          created_at: string
+          id: string
+          last_login: string
+          last_mood_checkin: string | null
+          login_count: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          last_login?: string
+          last_mood_checkin?: string | null
+          login_count?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_login?: string
+          last_mood_checkin?: string | null
+          login_count?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      voice_recordings: {
+        Row: {
+          created_at: string
+          exercise_type: string
+          expires_at: string
+          id: string
+          keep_recording: boolean | null
+          observations: string | null
+          recording_blob: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          exercise_type?: string
+          expires_at?: string
+          id?: string
+          keep_recording?: boolean | null
+          observations?: string | null
+          recording_blob?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          exercise_type?: string
+          expires_at?: string
+          id?: string
+          keep_recording?: boolean | null
+          observations?: string | null
+          recording_blob?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      delete_expired_recordings: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
