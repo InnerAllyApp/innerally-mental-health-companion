@@ -29,16 +29,101 @@ const concerningMoods = ['sad', 'overwhelmed', 'anxious'];
 export const MoodCheckIn = () => {
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [showCrisisGrounding, setShowCrisisGrounding] = useState(false);
   
   const isCrisisMood = selectedMood && crisisMoods.includes(selectedMood);
   const isConcerningMood = selectedMood && concerningMoods.includes(selectedMood);
 
   const handleSubmit = () => {
     if (selectedMood) {
-      setIsSubmitted(true);
+      if (isCrisisMood) {
+        setShowCrisisGrounding(true);
+      } else {
+        setIsSubmitted(true);
+      }
       // Here you would typically save to your data store
     }
   };
+
+  const handlePracticeSelect = (practiceType: string) => {
+    setIsSubmitted(true);
+    // Here you would trigger the specific grounding practice
+    console.log('Selected practice:', practiceType);
+  };
+
+  // Crisis grounding practices selection screen
+  if (showCrisisGrounding) {
+    return (
+      <Card className="p-6 bg-card border-border/50 shadow-[var(--shadow-gentle)]">
+        <div className="space-y-4">
+          <div className="text-center space-y-2">
+            <div className="text-2xl">🌱</div>
+            <h3 className="text-lg font-semibold text-foreground">
+              Choose Your Grounding Practice
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              These practices can help you feel more stable and present right now
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <Button
+              onClick={() => handlePracticeSelect('5-4-3-2-1')}
+              variant="outline"
+              className="w-full p-4 h-auto text-left border-primary/30 hover:bg-primary/5"
+            >
+              <div className="flex items-start gap-3">
+                <div className="text-xl">🧠</div>
+                <div>
+                  <h4 className="font-medium text-foreground mb-1">5-4-3-2-1 Grounding</h4>
+                  <p className="text-sm text-muted-foreground">Notice 5 things you see, 4 you hear, 3 you touch, 2 you smell, 1 you taste</p>
+                  <span className="text-xs text-primary font-medium">2 minutes</span>
+                </div>
+              </div>
+            </Button>
+
+            <Button
+              onClick={() => handlePracticeSelect('self-worth')}
+              variant="outline"
+              className="w-full p-4 h-auto text-left border-primary/30 hover:bg-primary/5"
+            >
+              <div className="flex items-start gap-3">
+                <div className="text-xl">❤️</div>
+                <div>
+                  <h4 className="font-medium text-foreground mb-1">Self-Worth Boost</h4>
+                  <p className="text-sm text-muted-foreground">Three quick reminders of your inherent value and recent accomplishments</p>
+                  <span className="text-xs text-primary font-medium">1 minute</span>
+                </div>
+              </div>
+            </Button>
+
+            <Button
+              onClick={() => handlePracticeSelect('inner-critic')}
+              variant="outline"
+              className="w-full p-4 h-auto text-left border-primary/30 hover:bg-primary/5"
+            >
+              <div className="flex items-start gap-3">
+                <div className="text-xl">🛡️</div>
+                <div>
+                  <h4 className="font-medium text-foreground mb-1">Inner Critic Reframe</h4>
+                  <p className="text-sm text-muted-foreground">Transform harsh self-talk into supportive guidance</p>
+                  <span className="text-xs text-primary font-medium">3 minutes</span>
+                </div>
+              </div>
+            </Button>
+          </div>
+
+          <Button 
+            variant="ghost" 
+            onClick={() => setShowCrisisGrounding(false)}
+            className="w-full text-muted-foreground hover:text-foreground"
+          >
+            ← Go back to mood selection
+          </Button>
+        </div>
+      </Card>
+    );
+  }
 
   if (isSubmitted) {
     return (
@@ -52,7 +137,10 @@ export const MoodCheckIn = () => {
           <Button 
             variant="outline" 
             size="sm"
-            onClick={() => setIsSubmitted(false)}
+            onClick={() => {
+              setIsSubmitted(false);
+              setShowCrisisGrounding(false);
+            }}
             className="border-success/50 text-success hover:bg-success/10"
           >
             Check in again
