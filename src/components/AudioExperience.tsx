@@ -25,42 +25,42 @@ const moodToFrequency = {
 
 const soundscapeConfig = {
   growing: [
-    { name: 'Forest Walk', url: 'https://mynoise.net/NoiseMachines/forestWalkSoundscapeGenerator.php?l=40404040404020202020' },
-    { name: 'Primeval Forest', url: 'https://mynoise.net/NoiseMachines/primevalForestSoundscapeGenerator.php?l=30303030303030303030' },
-    { name: 'Spring Walk', url: 'https://mynoise.net/NoiseMachines/springWalkSoundscapeGenerator.php?l=40404040404020202020' }
+    { name: 'Autumn Walk', url: 'https://mynoise.net/NoiseMachines/autumnWalkSoundscapeGenerator.php?l=40404040404020202020' },
+    { name: 'Primeval Forest', url: 'https://mynoise.net/NoiseMachines/primevalEuropeanForestSoundscapeGenerator.php?l=30303030303030303030' },
+    { name: 'Take It Easy', url: 'https://mynoise.net/NoiseMachines/paulNagleSequenceGenerator.php?l=40404040404040404040' }
   ],
   healing: [
-    { name: 'Singing Bowls', url: 'https://mynoise.net/NoiseMachines/singingBowlsBrainwaveGenerator.php?l=50505050505050505050' },
-    { name: 'Temple Bells', url: 'https://mynoise.net/NoiseMachines/templeBellsNoiseGenerator.php?l=40404040404040404040' },
-    { name: 'Zen Garden', url: 'https://mynoise.net/NoiseMachines/zenGardenNoiseGenerator.php?l=40404040404040404040' }
+    { name: 'Singing Bowls', url: 'https://mynoise.net/NoiseMachines/singingBowlsDroneGenerator.php?l=50505050505050505050' },
+    { name: 'Temple Bells', url: 'https://mynoise.net/NoiseMachines/windchimesGenerator.php?l=40404040404040404040' },
+    { name: 'Zen Garden', url: 'https://mynoise.net/NoiseMachines/magicMeditationGenerator.php?l=40404040404040404040' }
   ],
   centered: [
     { name: 'Bamboo Garden', url: 'https://mynoise.net/NoiseMachines/bambooGardenSoundscapeGenerator.php?l=40404040404040404040' },
     { name: 'Japanese Garden', url: 'https://mynoise.net/NoiseMachines/japaneseGardenSoundscapeGenerator.php?l=30303030303030303030' },
-    { name: 'Zen Garden', url: 'https://mynoise.net/NoiseMachines/zenGardenNoiseGenerator.php?l=40404040404040404040' }
+    { name: 'Spring Walk', url: 'https://mynoise.net/NoiseMachines/springWalkSoundscapeGenerator.php?l=40404040404020202020' }
   ],
   gentle: [
-    { name: 'Bamboo Garden', url: 'https://mynoise.net/NoiseMachines/bambooGardenSoundscapeGenerator.php?l=40404040404040404040' },
-    { name: 'Zen Garden', url: 'https://mynoise.net/NoiseMachines/zenGardenNoiseGenerator.php?l=40404040404040404040' }
+    { name: 'Sleeping Dragon', url: 'https://mynoise.net/NoiseMachines/sleepingDragonToneGenerator.php?l=40404040404040404040' },
+    { name: 'Anamnesis', url: 'https://mynoise.net/NoiseMachines/anamnesisSoundscapeGenerator.php?l=40404040404040404040' }
   ],
   sad: [
     { name: 'Rainy Day', url: 'https://mynoise.net/NoiseMachines/rainNoiseGenerator.php?l=40404040404040404040' },
-    { name: 'Irish Coast', url: 'https://mynoise.net/NoiseMachines/irishCoastSoundscapeGenerator.php?l=30303030303030303030' }
+    { name: 'Irish Coast', url: 'https://mynoise.net/NoiseMachines/windSeaRainNoiseGenerator.php?l=30303030303030303030' }
   ],
   anxious: [
-    { name: 'Tibetan Choir', url: 'https://mynoise.net/NoiseMachines/tibetanChoirGenerator.php?l=40404040404040404040' },
+    { name: 'Tibetan Choir', url: 'https://mynoise.net/NoiseMachines/throatSingingDroneGenerator.php?l=40404040404040404040' },
     { name: 'Binaural Beats', url: 'https://mynoise.net/NoiseMachines/binauralBrainwaveGenerator.php?l=40404040404040404040' },
-    { name: 'Deep Relaxing Ambient', url: 'https://mynoise.net/NoiseMachines/deepRelaxingAmbientDroneGenerator.php?l=30303030303030303030' }
+    { name: 'Night Blue', url: 'https://mynoise.net/NoiseMachines/blueJazzGenerator.php?l=30303030303030303030' }
   ],
   angry: [
-    { name: 'Fireplace', url: 'https://mynoise.net/NoiseMachines/fireplaceNoiseGenerator.php?l=40404040404040404040' },
-    { name: 'Spring Walk', url: 'https://mynoise.net/NoiseMachines/springWalkSoundscapeGenerator.php?l=40404040404020202020' },
-    { name: 'Alpha Omega', url: 'https://mynoise.net/NoiseMachines/alphaOmegaGenerator.php?l=30303030303030303030' }
+    { name: 'Fireplace', url: 'https://mynoise.net/NoiseMachines/fireNoiseGenerator.php?l=40404040404040404040' },
+    { name: 'Cosy Rain', url: 'https://mynoise.net/NoiseMachines/customRainOnWindow.php?l=40404040404020202020' },
+    { name: 'Alpha Omega', url: 'https://mynoise.net/NoiseMachines/darkAmbientGuitarSoundscape.php?l=30303030303030303030' }
   ],
   overwhelmed: [
     { name: 'Unreal Ocean', url: 'https://mynoise.net/NoiseMachines/unrealOceanNoiseGenerator.php?l=40404040404040404040' },
     { name: 'Binaural Brainwave', url: 'https://mynoise.net/NoiseMachines/binauralBrainwaveGenerator.php?l=40404040404040404040' },
-    { name: 'Bamboo Garden', url: 'https://mynoise.net/NoiseMachines/bambooGardenSoundscapeGenerator.php?l=40404040404040404040' }
+    { name: 'Silk and Hopes', url: 'https://mynoise.net/NoiseMachines/raphaelAlongTheSilkRoad.php?l=40404040404040404040' }
   ],
   crisis: [
     { name: 'Floating', url: 'https://mynoise.net/NoiseMachines/floatingGenerator.php?l=30303030303030303030' },
