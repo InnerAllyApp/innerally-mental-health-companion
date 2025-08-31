@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { BinauralAudio } from './BinaualAudio';
+import { BinauralAudio } from './BinauralAudio';
 
 interface MoodOption {
   emoji: string;
