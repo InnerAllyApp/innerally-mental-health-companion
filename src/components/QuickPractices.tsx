@@ -48,7 +48,7 @@ const categoryColors = {
 
 export const QuickPractices = () => {
   return (
-    <Card className="p-6 bg-card border-border/50 shadow-[var(--shadow-gentle)]">
+    <Card className="p-6 bg-card border-border/50 shadow-[var(--shadow-gentle)]" data-component="quick-practices">
       <div className="space-y-4">
         {/* Header */}
         <div className="flex items-center gap-2 mb-4">

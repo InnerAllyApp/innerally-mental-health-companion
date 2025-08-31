@@ -58,7 +58,6 @@ const soundscapeConfig = {
     { name: 'Alpha Omega', url: 'https://mynoise.net/NoiseMachines/darkAmbientGuitarSoundscape.php?l=30303030303030303030' }
   ],
   overwhelmed: [
-    { name: 'Unreal Ocean', url: 'https://mynoise.net/NoiseMachines/unrealOceanNoiseGenerator.php?l=40404040404040404040' },
     { name: 'Binaural Brainwave', url: 'https://mynoise.net/NoiseMachines/binauralBrainwaveGenerator.php?l=40404040404040404040' },
     { name: 'Silk and Hopes', url: 'https://mynoise.net/NoiseMachines/raphaelAlongTheSilkRoad.php?l=40404040404040404040' }
   ],
@@ -185,6 +184,57 @@ export const AudioExperience = ({ selectedMood, isVisible }: AudioExperienceProp
     overwhelmed: 'Grounding Peace',
     crisis: 'Safe Harbor'
   };
+
+  // Crisis mode special handling
+  if (selectedMood === 'crisis') {
+    return (
+      <Card className="p-4 bg-destructive/10 border-destructive/30 mt-4">
+        <div className="space-y-4">
+          <div className="text-center space-y-3">
+            <div className="text-2xl">🆘</div>
+            <h3 className="text-lg font-semibold text-destructive">
+              Crisis Support Available
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              When in crisis, grounding techniques can provide immediate relief. Let's focus on what helps right now.
+            </p>
+          </div>
+
+          <div className="bg-muted/30 p-4 rounded-lg space-y-3">
+            <h4 className="font-medium text-foreground flex items-center gap-2">
+              <span className="text-lg">🌱</span>
+              Quick Grounding Practice
+            </h4>
+            <p className="text-sm text-muted-foreground">
+              Start with our 5-4-3-2-1 grounding technique - it works on any device and takes just 2 minutes.
+            </p>
+            <Button 
+              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground text-base py-3"
+              onClick={() => {
+                const quickPracticeElement = document.querySelector('[data-component="quick-practices"]');
+                if (quickPracticeElement) {
+                  quickPracticeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                  // Fallback: scroll to top where Quick Practices typically are
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              }}
+            >
+              Start Quick Practice Now
+            </Button>
+          </div>
+
+          <div className="text-xs text-center text-muted-foreground bg-muted/20 p-3 rounded-lg">
+            <p className="mb-2">
+              <strong>Need immediate help?</strong>
+            </p>
+            <p>Crisis Text Line: Text HOME to 741741</p>
+            <p>National Suicide Prevention Lifeline: 988</p>
+          </div>
+        </div>
+      </Card>
+    );
+  }
 
   return (
     <Card className="p-4 bg-primary/5 border-primary/20 mt-4">
