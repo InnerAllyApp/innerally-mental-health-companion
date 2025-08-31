@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { BinauralAudio } from './BinauralAudio';
+import { AudioExperience } from './AudioExperience';
 
 interface MoodOption {
   emoji: string;
@@ -11,27 +11,20 @@ interface MoodOption {
 }
 
 const moodOptions: MoodOption[] = [
-  { emoji: '✨', label: 'Radiant', value: 'radiant' },
-  { emoji: '😊', label: 'Peaceful', value: 'peaceful' },
   { emoji: '🌱', label: 'Growing', value: 'growing' },
-  { emoji: '🤗', label: 'Grateful', value: 'grateful' },
-  { emoji: '😌', label: 'Centered', value: 'centered' },
   { emoji: '💙', label: 'Healing', value: 'healing' },
+  { emoji: '😌', label: 'Centered', value: 'centered' },
   { emoji: '🌙', label: 'Gentle', value: 'gentle' },
-  { emoji: '💭', label: 'Reflective', value: 'reflective' },
   { emoji: '😔', label: 'Sad', value: 'sad' },
   { emoji: '😰', label: 'Anxious', value: 'anxious' },
   { emoji: '😡', label: 'Angry', value: 'angry' },
-  { emoji: '😞', label: 'Depressed', value: 'depressed' },
   { emoji: '😖', label: 'Overwhelmed', value: 'overwhelmed' },
-  { emoji: '💔', label: 'Hopeless', value: 'hopeless' },
-  { emoji: '😫', label: 'Desperate', value: 'desperate' },
   { emoji: '🆘', label: 'In Crisis', value: 'crisis' },
 ];
 
 // Crisis moods that trigger immediate support resources
-const crisisMoods = ['hopeless', 'desperate', 'crisis'];
-const concerningMoods = ['depressed', 'overwhelmed', 'anxious'];
+const crisisMoods = ['crisis'];
+const concerningMoods = ['sad', 'overwhelmed', 'anxious'];
 
 export const MoodCheckIn = () => {
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
@@ -143,7 +136,7 @@ export const MoodCheckIn = () => {
             >
               Record My Mood
             </Button>
-            {!isCrisisMood && <BinauralAudio selectedMood={selectedMood} isVisible={true} />}
+            {!isCrisisMood && <AudioExperience selectedMood={selectedMood} isVisible={true} />}
           </>
         )}
       </div>
