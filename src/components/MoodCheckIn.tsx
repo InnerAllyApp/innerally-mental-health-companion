@@ -30,6 +30,8 @@ export const MoodCheckIn = () => {
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [showCrisisGrounding, setShowCrisisGrounding] = useState(false);
+  const [showRegulationChoice, setShowRegulationChoice] = useState(false);
+  const [selectedRegulation, setSelectedRegulation] = useState<'audio' | 'practices' | null>(null);
   
   const isCrisisMood = selectedMood && crisisMoods.includes(selectedMood);
   const isConcerningMood = selectedMood && concerningMoods.includes(selectedMood);
@@ -39,7 +41,7 @@ export const MoodCheckIn = () => {
       if (isCrisisMood) {
         setShowCrisisGrounding(true);
       } else {
-        setIsSubmitted(true);
+        setShowRegulationChoice(true);
       }
       // Here you would typically save to your data store
     }
@@ -50,6 +52,82 @@ export const MoodCheckIn = () => {
     // Here you would trigger the specific grounding practice
     console.log('Selected practice:', practiceType);
   };
+
+  const handleRegulationChoice = (type: 'audio' | 'practices') => {
+    setSelectedRegulation(type);
+    setIsSubmitted(true);
+  };
+
+  // Regulation method choice screen (for non-crisis moods)
+  if (showRegulationChoice) {
+    return (
+      <Card className="p-6 bg-card border-border/50 shadow-[var(--shadow-gentle)]">
+        <div className="space-y-4">
+          <div className="text-center space-y-2">
+            <div className="text-2xl">🌟</div>
+            <h3 className="text-lg font-semibold text-foreground">
+              How would you like to regulate your emotions?
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              Choose the approach that feels right for you today
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <Button
+              onClick={() => handleRegulationChoice('audio')}
+              variant="outline"
+              className="w-full p-6 h-auto text-left border-primary/30 hover:bg-primary/5"
+            >
+              <div className="flex items-start gap-4">
+                <div className="text-2xl">🎧</div>
+                <div>
+                  <h4 className="font-medium text-foreground mb-2">Audio Experience</h4>
+                  <p className="text-sm text-muted-foreground mb-2">
+                    Immerse yourself in binaural beats and healing soundscapes designed for your current mood
+                  </p>
+                  <div className="flex gap-2 text-xs text-primary">
+                    <span>• Binaural Beats</span>
+                    <span>• Curated Soundscapes</span>
+                    <span>• Customizable Duration</span>
+                  </div>
+                </div>
+              </div>
+            </Button>
+
+            <Button
+              onClick={() => handleRegulationChoice('practices')}
+              variant="outline"
+              className="w-full p-6 h-auto text-left border-primary/30 hover:bg-primary/5"
+            >
+              <div className="flex items-start gap-4">
+                <div className="text-2xl">⏱️</div>
+                <div>
+                  <h4 className="font-medium text-foreground mb-2">Quick Practices</h4>
+                  <p className="text-sm text-muted-foreground mb-2">
+                    Engage in guided mental exercises and grounding techniques that take just minutes
+                  </p>
+                  <div className="flex gap-2 text-xs text-primary">
+                    <span>• 5-4-3-2-1 Grounding</span>
+                    <span>• Self-Worth Boost</span>
+                    <span>• Inner Critic Reframe</span>
+                  </div>
+                </div>
+              </div>
+            </Button>
+          </div>
+
+          <Button 
+            variant="ghost" 
+            onClick={() => setShowRegulationChoice(false)}
+            className="w-full text-muted-foreground hover:text-foreground"
+          >
+            ← Go back to mood selection
+          </Button>
+        </div>
+      </Card>
+    );
+  }
 
   // Crisis grounding practices selection screen
   if (showCrisisGrounding) {
@@ -126,6 +204,71 @@ export const MoodCheckIn = () => {
   }
 
   if (isSubmitted) {
+    // Show the selected regulation experience
+    if (selectedRegulation === 'audio' && selectedMood) {
+      return (
+        <div className="space-y-4">
+          <Card className="p-4 bg-gradient-to-br from-success/5 to-success/10 border-success/30">
+            <div className="text-center space-y-2">
+              <div className="text-xl">🎧</div>
+              <h3 className="font-semibold text-success-foreground">Audio Experience Ready</h3>
+              <p className="text-sm text-success-foreground/80">
+                Your personalized audio experience is prepared for your current mood
+              </p>
+            </div>
+          </Card>
+          <AudioExperience selectedMood={selectedMood} isVisible={true} />
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => {
+              setIsSubmitted(false);
+              setShowCrisisGrounding(false);
+              setShowRegulationChoice(false);
+              setSelectedRegulation(null);
+            }}
+            className="w-full border-success/50 text-success hover:bg-success/10"
+          >
+            ← Start over
+          </Button>
+        </div>
+      );
+    }
+
+    if (selectedRegulation === 'practices') {
+      return (
+        <div className="space-y-4">
+          <Card className="p-4 bg-gradient-to-br from-success/5 to-success/10 border-success/30">
+            <div className="text-center space-y-2">
+              <div className="text-xl">⏱️</div>
+              <h3 className="font-semibold text-success-foreground">Quick Practices Ready</h3>
+              <p className="text-sm text-success-foreground/80">
+                Guided practices are available to help you regulate your emotions
+              </p>
+            </div>
+          </Card>
+          {/* Quick Practices component would go here */}
+          <div className="p-4 bg-muted/20 rounded-lg text-center">
+            <p className="text-muted-foreground">Quick Practices component will be integrated here</p>
+          </div>
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => {
+              setIsSubmitted(false);
+              setShowCrisisGrounding(false);
+              setShowRegulationChoice(false);
+              setSelectedRegulation(null);
+            }}
+            className="w-full border-success/50 text-success hover:bg-success/10"
+          >
+            ← Start over
+          </Button>
+        </div>
+      );
+    }
+
+    // Default completion state (for crisis practices)
     return (
       <Card className="p-6 bg-gradient-to-br from-success/5 to-success/10 border-success/30">
         <div className="text-center space-y-3">
@@ -140,6 +283,8 @@ export const MoodCheckIn = () => {
             onClick={() => {
               setIsSubmitted(false);
               setShowCrisisGrounding(false);
+              setShowRegulationChoice(false);
+              setSelectedRegulation(null);
             }}
             className="border-success/50 text-success hover:bg-success/10"
           >
@@ -217,15 +362,12 @@ export const MoodCheckIn = () => {
         )}
 
         {selectedMood && (
-          <>
-            <Button 
-              onClick={handleSubmit}
-              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
-            >
-              Record My Mood
-            </Button>
-            {!isCrisisMood && <AudioExperience selectedMood={selectedMood} isVisible={true} />}
-          </>
+          <Button 
+            onClick={handleSubmit}
+            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+          >
+            Record My Mood
+          </Button>
         )}
       </div>
     </Card>
