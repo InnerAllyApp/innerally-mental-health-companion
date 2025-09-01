@@ -2,10 +2,10 @@ import { HeroSection } from '@/components/HeroSection';
 import { AffirmationCard } from '@/components/AffirmationCard';
 import { MoodCheckIn } from '@/components/MoodCheckIn';
 import { VisionBoard } from '@/components/VisionBoard';
-
 import { AuthButton } from '@/components/AuthButton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
 import { useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
@@ -13,11 +13,28 @@ import { useUserSession } from '@/hooks/useUserSession';
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-muted/30 to-secondary/5">
-      {/* Navigation */}
-      <nav className="flex justify-end p-6">
-        <AuthButton />
-      </nav>
+    <div 
+      className="min-h-screen bg-gradient-to-br from-background via-primary/5 to-accent/10"
+      style={{
+        backgroundImage: `url(${'/src/assets/tropical-background.jpg'})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundBlendMode: 'overlay'
+      }}
+    >
+      <div className="bg-background/80 backdrop-blur-sm min-h-screen">
+        <nav className="p-6 flex justify-between items-center">
+          <h1 className="text-2xl font-bold text-foreground">InnerAlly</h1>
+          <div className="flex items-center gap-4">
+            <Link 
+              to="/privacy" 
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Privacy
+            </Link>
+            <AuthButton />
+          </div>
+        </nav>
       
       {/* Hero Section */}
       <HeroSection />
@@ -48,6 +65,7 @@ const Index = () => {
             You're already becoming the person you're meant to be.
           </p>
         </div>
+      </div>
       </div>
     </div>
   );

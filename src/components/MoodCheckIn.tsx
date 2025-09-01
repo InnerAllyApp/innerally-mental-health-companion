@@ -11,11 +11,26 @@ interface MoodOption {
   value: string;
 }
 
-const moodOptions: MoodOption[] = [
+interface Pathway {
+  id: 'nurture' | 'regulate';
+  title: string;
+  subtitle: string;
+  icon: string;
+  description: string;
+  moods: MoodOption[];
+  gradient: string;
+  borderColor: string;
+}
+
+// Pathway-specific mood definitions
+const nurtureMoods: MoodOption[] = [
   { emoji: '🌱', label: 'Growing', value: 'growing' },
   { emoji: '💙', label: 'Healing', value: 'healing' },
   { emoji: '😌', label: 'Centered', value: 'centered' },
   { emoji: '🌙', label: 'Gentle', value: 'gentle' },
+];
+
+const regulateMoods: MoodOption[] = [
   { emoji: '😔', label: 'Sad', value: 'sad' },
   { emoji: '😰', label: 'Anxious', value: 'anxious' },
   { emoji: '😡', label: 'Angry', value: 'angry' },
@@ -25,25 +40,55 @@ const moodOptions: MoodOption[] = [
   { emoji: '🆘', label: 'In Crisis', value: 'crisis' },
 ];
 
+const pathways: Pathway[] = [
+  {
+    id: 'nurture',
+    title: 'Nurture & Grow',
+    subtitle: 'Enhance this feeling',
+    icon: '🌱',
+    description: 'Music selection and gentle affirmations to nurture your positive state',
+    moods: nurtureMoods,
+    gradient: 'bg-gradient-to-br from-[hsl(var(--nurture-primary)_/_0.1)] to-[hsl(var(--nurture-accent)_/_0.1)]',
+    borderColor: 'border-[hsl(var(--nurture-primary)_/_0.3)]'
+  },
+  {
+    id: 'regulate',
+    title: 'Process & Regulate',
+    subtitle: 'Work through this feeling',
+    icon: '⚖️',
+    description: 'Music, grounding exercises, and deeper support tools for emotional regulation',
+    moods: regulateMoods,
+    gradient: 'bg-gradient-to-br from-[hsl(var(--regulate-primary)_/_0.1)] to-[hsl(var(--regulate-accent)_/_0.1)]',
+    borderColor: 'border-[hsl(var(--regulate-primary)_/_0.3)]'
+  }
+];
+
 // Crisis moods that trigger immediate support resources
 const crisisMoods = ['crisis'];
 const concerningMoods = ['sad', 'overwhelmed', 'anxious', 'guilt', 'shame'];
 
 export const MoodCheckIn = () => {
+  const [selectedPathway, setSelectedPathway] = useState<'nurture' | 'regulate' | null>(null);
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [showCrisisGrounding, setShowCrisisGrounding] = useState(false);
   const [showRegulationChoice, setShowRegulationChoice] = useState(false);
   const [selectedRegulation, setSelectedRegulation] = useState<'audio' | 'practices' | null>(null);
+  const [audioType, setAudioType] = useState<'binaural' | 'soundscape'>('binaural');
   
   const isCrisisMood = selectedMood && crisisMoods.includes(selectedMood);
   const isConcerningMood = selectedMood && concerningMoods.includes(selectedMood);
 
   const handleSubmit = () => {
-    if (selectedMood) {
+    if (selectedMood && selectedPathway) {
       if (isCrisisMood) {
         setShowCrisisGrounding(true);
+      } else if (selectedPathway === 'nurture') {
+        // Direct to audio experience for nurture pathway
+        setSelectedRegulation('audio');
+        setIsSubmitted(true);
       } else {
+        // Show regulation choice for regulate pathway
         setShowRegulationChoice(true);
       }
       // Here you would typically save to your data store
@@ -56,20 +101,37 @@ export const MoodCheckIn = () => {
     console.log('Selected practice:', practiceType);
   };
 
-  const handleRegulationChoice = (type: 'audio' | 'practices') => {
+  const handleRegulationChoice = (type: 'audio' | 'practices', musicType?: 'binaural' | 'soundscape') => {
     setSelectedRegulation(type);
+    if (musicType) {
+      setAudioType(musicType);
+    }
     setIsSubmitted(true);
   };
 
-  // Regulation method choice screen (for non-crisis moods)
+  const handlePathwaySelect = (pathway: 'nurture' | 'regulate') => {
+    setSelectedPathway(pathway);
+    setSelectedMood(null); // Reset mood when switching pathways
+  };
+
+  const resetToPathwaySelection = () => {
+    setSelectedPathway(null);
+    setSelectedMood(null);
+    setIsSubmitted(false);
+    setShowCrisisGrounding(false);
+    setShowRegulationChoice(false);
+    setSelectedRegulation(null);
+  };
+
+  // Regulation method choice screen (for regulate pathway only)
   if (showRegulationChoice) {
     return (
-      <Card className="p-6 bg-card border-border/50 shadow-[var(--shadow-gentle)]">
+      <Card className={`p-6 ${pathways[1].gradient} ${pathways[1].borderColor} shadow-[var(--shadow-regulate)]`}>
         <div className="space-y-4">
           <div className="text-center space-y-2">
-            <div className="text-2xl">🌟</div>
-            <h3 className="text-lg font-semibold text-foreground">
-              How would you like to regulate your emotions?
+            <div className="text-2xl">⚖️</div>
+            <h3 className="text-lg font-semibold text-[hsl(var(--regulate-foreground))]">
+              How would you like to process these feelings?
             </h3>
             <p className="text-sm text-muted-foreground">
               Choose the approach that feels right for you today
@@ -77,44 +139,56 @@ export const MoodCheckIn = () => {
           </div>
 
           <div className="space-y-3">
-            <Button
-              onClick={() => handleRegulationChoice('audio')}
-              variant="outline"
-              className="w-full p-6 h-auto text-left border-primary/30 hover:bg-primary/5"
-            >
-              <div className="flex items-start gap-4">
-                <div className="text-2xl">🎧</div>
-                <div>
-                  <h4 className="font-medium text-foreground mb-2">Audio Experience</h4>
-                  <p className="text-sm text-muted-foreground mb-2">
-                    Immerse yourself in binaural beats and healing soundscapes designed for your current mood
-                  </p>
-                  <div className="flex gap-2 text-xs text-primary">
-                    <span>• Binaural Beats</span>
-                    <span>• Curated Soundscapes</span>
-                    <span>• Customizable Duration</span>
+            {/* Audio Experience Options */}
+            <div className="space-y-2">
+              <h4 className="text-sm font-medium text-[hsl(var(--regulate-foreground))]">Audio Experience</h4>
+              
+              <Button
+                onClick={() => handleRegulationChoice('audio', 'binaural')}
+                variant="outline"
+                className="w-full p-4 h-auto text-left border-[hsl(var(--regulate-primary)_/_0.3)] hover:bg-[hsl(var(--regulate-primary)_/_0.1)]"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="text-xl">🎧</div>
+                  <div>
+                    <h5 className="font-medium text-[hsl(var(--regulate-foreground))] mb-1">Binaural Beats</h5>
+                    <p className="text-sm text-muted-foreground">
+                      Therapeutic frequencies designed for your current emotional state
+                    </p>
                   </div>
                 </div>
-              </div>
-            </Button>
+              </Button>
 
+              <Button
+                onClick={() => handleRegulationChoice('audio', 'soundscape')}
+                variant="outline"
+                className="w-full p-4 h-auto text-left border-[hsl(var(--regulate-primary)_/_0.3)] hover:bg-[hsl(var(--regulate-primary)_/_0.1)]"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="text-xl">🌊</div>
+                  <div>
+                    <h5 className="font-medium text-[hsl(var(--regulate-foreground))] mb-1">Healing Soundscapes</h5>
+                    <p className="text-sm text-muted-foreground">
+                      Curated environmental sounds to soothe and ground you
+                    </p>
+                  </div>
+                </div>
+              </Button>
+            </div>
+
+            {/* Quick Practices */}
             <Button
               onClick={() => handleRegulationChoice('practices')}
               variant="outline"
-              className="w-full p-6 h-auto text-left border-primary/30 hover:bg-primary/5"
+              className="w-full p-4 h-auto text-left border-[hsl(var(--regulate-primary)_/_0.3)] hover:bg-[hsl(var(--regulate-primary)_/_0.1)]"
             >
-              <div className="flex items-start gap-4">
-                <div className="text-2xl">⏱️</div>
+              <div className="flex items-start gap-3">
+                <div className="text-xl">⏱️</div>
                 <div>
-                  <h4 className="font-medium text-foreground mb-2">Quick Practices</h4>
-                  <p className="text-sm text-muted-foreground mb-2">
-                    Engage in guided mental exercises and grounding techniques that take just minutes
+                  <h5 className="font-medium text-[hsl(var(--regulate-foreground))] mb-1">Quick Practices</h5>
+                  <p className="text-sm text-muted-foreground">
+                    Guided mental exercises and grounding techniques (2-5 minutes)
                   </p>
-                  <div className="flex gap-2 text-xs text-primary">
-                    <span>• 5-4-3-2-1 Grounding</span>
-                    <span>• Self-Worth Boost</span>
-                    <span>• Inner Critic Reframe</span>
-                  </div>
                 </div>
               </div>
             </Button>
@@ -123,7 +197,7 @@ export const MoodCheckIn = () => {
           <Button 
             variant="ghost" 
             onClick={() => setShowRegulationChoice(false)}
-            className="w-full text-muted-foreground hover:text-foreground"
+            className="w-full text-muted-foreground hover:text-[hsl(var(--regulate-foreground))]"
           >
             ← Go back to mood selection
           </Button>
@@ -220,16 +294,11 @@ export const MoodCheckIn = () => {
               </p>
             </div>
           </Card>
-          <AudioExperience selectedMood={selectedMood} isVisible={true} />
+          <AudioExperience selectedMood={selectedMood} isVisible={true} audioType={audioType} />
           <Button 
             variant="outline" 
             size="sm"
-            onClick={() => {
-              setIsSubmitted(false);
-              setShowCrisisGrounding(false);
-              setShowRegulationChoice(false);
-              setSelectedRegulation(null);
-            }}
+            onClick={resetToPathwaySelection}
             className="w-full border-success/50 text-success hover:bg-success/10"
           >
             ← Start over
@@ -254,12 +323,7 @@ export const MoodCheckIn = () => {
           <Button 
             variant="outline" 
             size="sm"
-            onClick={() => {
-              setIsSubmitted(false);
-              setShowCrisisGrounding(false);
-              setShowRegulationChoice(false);
-              setSelectedRegulation(null);
-            }}
+            onClick={resetToPathwaySelection}
             className="w-full border-success/50 text-success hover:bg-success/10"
           >
             ← Start over
@@ -280,12 +344,7 @@ export const MoodCheckIn = () => {
           <Button 
             variant="outline" 
             size="sm"
-            onClick={() => {
-              setIsSubmitted(false);
-              setShowCrisisGrounding(false);
-              setShowRegulationChoice(false);
-              setSelectedRegulation(null);
-            }}
+            onClick={resetToPathwaySelection}
             className="border-success/50 text-success hover:bg-success/10"
           >
             Check in again
@@ -295,26 +354,85 @@ export const MoodCheckIn = () => {
     );
   }
 
+  // Show pathway selection if no pathway is selected
+  if (!selectedPathway) {
+    return (
+      <Card className="p-6 bg-gradient-to-br from-primary/5 to-accent/5 border-primary/20 shadow-[var(--shadow-gentle)]">
+        <div className="space-y-6">
+          <div className="text-center space-y-2">
+            <h3 className="text-xl font-semibold text-foreground">
+              How are you feeling right now?
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              Choose the path that best describes your emotional needs today
+            </p>
+          </div>
+
+          <div className="grid gap-4">
+            {pathways.map((pathway) => (
+              <Button
+                key={pathway.id}
+                onClick={() => handlePathwaySelect(pathway.id)}
+                variant="outline"
+                className={`p-6 h-auto text-left ${pathway.gradient} ${pathway.borderColor} hover:scale-[1.02] transition-[var(--transition-healing)]`}
+              >
+                <div className="flex items-start gap-4 w-full">
+                  <div className="text-3xl">{pathway.icon}</div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                      <h4 className="text-lg font-semibold text-foreground">{pathway.title}</h4>
+                      <span className="text-sm text-muted-foreground">— {pathway.subtitle}</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground mb-3">
+                      {pathway.description}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {pathway.moods.map((mood) => (
+                        <span
+                          key={mood.value}
+                          className="inline-flex items-center gap-1 text-xs bg-muted/30 px-2 py-1 rounded-full"
+                        >
+                          <span>{mood.emoji}</span>
+                          <span>{mood.label}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </Button>
+            ))}
+          </div>
+        </div>
+      </Card>
+    );
+  }
+
+  // Show mood selection for selected pathway
+  const currentPathway = pathways.find(p => p.id === selectedPathway)!;
+  
   return (
-    <Card className="p-6 bg-card border-border/50 shadow-[var(--shadow-gentle)]">
+    <Card className={`p-6 ${currentPathway.gradient} ${currentPathway.borderColor} shadow-[var(--shadow-gentle)]`}>
       <div className="space-y-4">
-        <div className="text-center">
-          <h3 className="text-lg font-semibold text-foreground mb-2">
-            How are you feeling right now?
-          </h3>
+        <div className="text-center space-y-2">
+          <div className="flex items-center justify-center gap-2">
+            <span className="text-2xl">{currentPathway.icon}</span>
+            <h3 className="text-lg font-semibold text-foreground">
+              {currentPathway.title}
+            </h3>
+          </div>
           <p className="text-sm text-muted-foreground">
-            Take a moment to connect with yourself
+            Select the feeling that best matches your current state
           </p>
         </div>
 
-        <div className="grid grid-cols-4 gap-3">
-          {moodOptions.map((mood) => (
+        <div className="grid grid-cols-3 gap-3">
+          {currentPathway.moods.map((mood) => (
             <button
               key={mood.value}
               onClick={() => setSelectedMood(mood.value)}
               className={`p-3 rounded-lg border transition-[var(--transition-healing)] text-center hover:scale-105 ${
                 selectedMood === mood.value
-                  ? 'bg-primary/10 border-primary text-primary'
+                  ? `${selectedPathway === 'nurture' ? 'bg-[hsl(var(--nurture-primary)_/_0.2)] border-[hsl(var(--nurture-primary))] text-[hsl(var(--nurture-primary))]' : 'bg-[hsl(var(--regulate-primary)_/_0.2)] border-[hsl(var(--regulate-primary))] text-[hsl(var(--regulate-primary))]'}`
                   : 'bg-muted/30 border-border hover:bg-muted/50'
               }`}
             >
@@ -361,14 +479,28 @@ export const MoodCheckIn = () => {
           </Alert>
         )}
 
-        {selectedMood && (
+        <div className="flex gap-3">
           <Button 
-            onClick={handleSubmit}
-            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+            variant="ghost" 
+            onClick={resetToPathwaySelection}
+            className="flex-1 text-muted-foreground hover:text-foreground"
           >
-            Record My Mood
+            ← Back to pathways
           </Button>
-        )}
+          
+          {selectedMood && (
+            <Button 
+              onClick={handleSubmit}
+              className={`flex-1 ${
+                selectedPathway === 'nurture' 
+                  ? 'bg-[hsl(var(--nurture-primary))] hover:bg-[hsl(var(--nurture-primary)_/_0.9)] text-white' 
+                  : 'bg-[hsl(var(--regulate-primary))] hover:bg-[hsl(var(--regulate-primary)_/_0.9)] text-white'
+              }`}
+            >
+              {selectedPathway === 'nurture' ? 'Start Nurturing' : 'Begin Processing'}
+            </Button>
+          )}
+        </div>
       </div>
     </Card>
   );

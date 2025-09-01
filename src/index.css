@@ -8,56 +8,71 @@ All colors MUST be HSL for consistent theming.
 
 @layer base {
   :root {
-    /* Base colors - soft, calming foundation */
-    --background: 204 100% 98%;
-    --foreground: 221 39% 11%;
+    /* Base colors - soft, calming foundation inspired by tropical serenity */
+    --background: 195 100% 97%;
+    --foreground: 158 40% 20%;
 
-    /* Card colors - gentle, welcoming */
-    --card: 0 0% 100%;
-    --card-foreground: 221 39% 11%;
+    /* Card colors - gentle, welcoming like sea foam */
+    --card: 180 40% 98%;
+    --card-foreground: 158 40% 20%;
 
     /* Popover colors */
-    --popover: 0 0% 100%;
-    --popover-foreground: 221 39% 11%;
+    --popover: 180 40% 98%;
+    --popover-foreground: 158 40% 20%;
 
-    /* Primary - Healing Teal */
-    --primary: 184 65% 52%;
-    --primary-foreground: 0 0% 98%;
-    --primary-glow: 184 65% 72%;
+    /* NURTURE & GROW PATHWAY - Tropical warmth (greens, turquoise, warm yellows) */
+    --nurture-primary: 172 85% 55%; /* Tropical turquoise */
+    --nurture-secondary: 142 71% 45%; /* Growth green */
+    --nurture-accent: 45 95% 65%; /* Warm yellow */
+    --nurture-foreground: 158 40% 20%;
 
-    /* Secondary - Warm Lavender */
-    --secondary: 262 48% 85%;
-    --secondary-foreground: 221 39% 11%;
+    /* PROCESS & REGULATE PATHWAY - Calming blues and grays */
+    --regulate-primary: 210 75% 70%; /* Soft blue */
+    --regulate-secondary: 215 25% 75%; /* Calming gray */
+    --regulate-accent: 200 85% 85%; /* Light blue */
+    --regulate-foreground: 210 30% 30%;
+
+    /* Primary - Healing Teal (main brand) */
+    --primary: 172 85% 55%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 172 85% 75%;
+
+    /* Secondary - Warm Natural */
+    --secondary: 142 71% 45%;
+    --secondary-foreground: 0 0% 100%;
 
     /* Muted colors - subtle background elements */
-    --muted: 204 44% 96%;
-    --muted-foreground: 221 39% 46%;
+    --muted: 195 30% 92%;
+    --muted-foreground: 158 25% 45%;
 
-    /* Accent - Gentle Coral */
-    --accent: 14 89% 78%;
-    --accent-foreground: 221 39% 11%;
+    /* Accent - Tropical Coral */
+    --accent: 172 85% 75%;
+    --accent-foreground: 158 40% 20%;
 
     /* Success - Growth Green */
     --success: 142 71% 45%;
-    --success-foreground: 0 0% 98%;
+    --success-foreground: 0 0% 100%;
 
     /* Destructive kept subtle */
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 75% 65%;
+    --destructive-foreground: 0 0% 100%;
 
     /* Border and input - gentle boundaries */
-    --border: 204 44% 88%;
-    --input: 204 44% 94%;
-    --ring: 184 65% 52%;
+    --border: 195 30% 85%;
+    --input: 195 30% 90%;
+    --ring: 172 85% 55%;
 
-    /* Custom healing gradients */
-    --gradient-healing: linear-gradient(135deg, hsl(184 65% 52%), hsl(262 48% 75%));
-    --gradient-calm: linear-gradient(180deg, hsl(204 100% 98%), hsl(204 44% 96%));
-    --gradient-warm: linear-gradient(135deg, hsl(14 89% 78%), hsl(262 48% 85%));
+    /* Tropical-inspired gradients */
+    --gradient-nurture: linear-gradient(135deg, hsl(172 85% 55%), hsl(142 71% 45%), hsl(45 95% 65%));
+    --gradient-regulate: linear-gradient(135deg, hsl(210 75% 70%), hsl(215 25% 75%), hsl(200 85% 85%));
+    --gradient-tropical: linear-gradient(180deg, hsl(195 100% 97%), hsl(172 85% 90%));
+    --gradient-warm: linear-gradient(135deg, hsl(45 95% 65%), hsl(172 85% 75%));
 
-    /* Shadows for depth and comfort */
-    --shadow-gentle: 0 4px 20px -4px hsl(184 65% 52% / 0.15);
-    --shadow-warm: 0 8px 32px -8px hsl(262 48% 75% / 0.2);
+    /* Pathway-specific shadows */
+    --shadow-nurture: 0 4px 20px -4px hsl(172 85% 55% / 0.25);
+    --shadow-regulate: 0 4px 20px -4px hsl(210 75% 70% / 0.2);
+    --shadow-gentle: 0 4px 20px -4px hsl(172 85% 55% / 0.15);
+    --shadow-warm: 0 8px 32px -8px hsl(45 95% 65% / 0.2);
 
     /* Animation and transitions */
     --transition-healing: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
