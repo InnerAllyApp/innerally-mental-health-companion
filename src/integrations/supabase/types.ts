@@ -98,6 +98,39 @@ export type Database = {
         }
         Relationships: []
       }
+      voice_memo_sessions: {
+        Row: {
+          auto_delete_at: string | null
+          completed_at: string | null
+          created_at: string | null
+          file_path: string
+          id: string
+          keep_recording: boolean | null
+          practice_type: string | null
+          user_id: string | null
+        }
+        Insert: {
+          auto_delete_at?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          file_path: string
+          id?: string
+          keep_recording?: boolean | null
+          practice_type?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          auto_delete_at?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          file_path?: string
+          id?: string
+          keep_recording?: boolean | null
+          practice_type?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       voice_recordings: {
         Row: {
           created_at: string
@@ -136,6 +169,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cleanup_expired_voice_memos: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       delete_expired_recordings: {
         Args: Record<PropertyKey, never>
         Returns: undefined
