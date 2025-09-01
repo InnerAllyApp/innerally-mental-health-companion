@@ -16,7 +16,7 @@ const Index = () => {
     <div 
       className="min-h-screen bg-gradient-to-br from-background via-primary/5 to-accent/10"
       style={{
-        backgroundImage: `url('/src/assets/tropical-background.jpg')`,
+        backgroundImage: `url('/lovable-uploads/e05fea0b-5e24-4a43-a814-e25361e7f34f.png')`,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
         backgroundBlendMode: 'overlay'
