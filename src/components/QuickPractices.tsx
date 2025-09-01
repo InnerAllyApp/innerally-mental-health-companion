@@ -1,8 +1,12 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Clock, Heart, Brain, Shield } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Clock, Heart, Brain, Shield, Mic, MicOff, Play, Pause, Trash2, Save } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
 
 interface Practice {
   id: string;
@@ -12,6 +16,7 @@ interface Practice {
   category: 'grounding' | 'self-worth' | 'reframe' | 'compassion';
   icon: React.ReactNode;
   content?: string[];
+  allowVoiceMemo?: boolean;
 }
 
 const practices: Practice[] = [
@@ -22,6 +27,7 @@ const practices: Practice[] = [
     duration: '2 min',
     category: 'grounding',
     icon: <Brain className="h-4 w-4" />,
+    allowVoiceMemo: true,
     content: [
       "Take a deep breath and look around you.",
       "Name 5 things you can SEE around you right now.",
@@ -88,11 +94,137 @@ export const QuickPractices = () => {
   const [selectedPractice, setSelectedPractice] = useState<Practice | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
   const [isActive, setIsActive] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [hasRecording, setHasRecording] = useState(false);
+  const [showChoiceDialog, setShowChoiceDialog] = useState(false);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [timeLeft, setTimeLeft] = useState(300); // 5 minutes in seconds
+  const [showCompletion, setShowCompletion] = useState(false);
+
+  const mediaRecorder = useRef<MediaRecorder | null>(null);
+  const audioChunks = useRef<Blob[]>([]);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const { toast } = useToast();
+  const { user } = useAuth();
+
+  useEffect(() => {
+    if (showChoiceDialog && timeLeft > 0) {
+      timerRef.current = setTimeout(() => {
+        setTimeLeft(timeLeft - 1);
+      }, 1000);
+    } else if (timeLeft === 0 && sessionId) {
+      // Auto-delete after 5 minutes
+      handleRecordingChoice(false);
+    }
+
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+    };
+  }, [timeLeft, showChoiceDialog, sessionId]);
 
   const startPractice = (practice: Practice) => {
     setSelectedPractice(practice);
     setCurrentStep(0);
     setIsActive(true);
+    setHasRecording(false);
+    setSessionId(null);
+    setTimeLeft(300);
+    setShowCompletion(false);
+  };
+
+  const startRecording = async () => {
+    if (!user) {
+      toast({
+        title: "Authentication Required",
+        description: "Please sign in to use voice memo functionality.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder.current = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+      audioChunks.current = [];
+
+      mediaRecorder.current.ondataavailable = (event) => {
+        audioChunks.current.push(event.data);
+      };
+
+      mediaRecorder.current.onstop = async () => {
+        const audioBlob = new Blob(audioChunks.current, { type: 'audio/webm' });
+        await saveRecording(audioBlob);
+        stream.getTracks().forEach(track => track.stop());
+      };
+
+      mediaRecorder.current.start();
+      setIsRecording(true);
+      
+      toast({
+        title: "Recording Started",
+        description: "Voice memo is now being recorded.",
+      });
+    } catch (error) {
+      console.error('Error starting recording:', error);
+      toast({
+        title: "Recording Error",
+        description: "Unable to access microphone. Please check permissions.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorder.current && isRecording) {
+      mediaRecorder.current.stop();
+      setIsRecording(false);
+      
+      toast({
+        title: "Recording Stopped",
+        description: "Voice memo has been saved.",
+      });
+    }
+  };
+
+  const saveRecording = async (audioBlob: Blob) => {
+    if (!user) return;
+
+    try {
+      const fileName = `${user.id}/${Date.now()}_grounding_memo.webm`;
+      
+      // Upload to Supabase Storage
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from('voice-memos')
+        .upload(fileName, audioBlob);
+
+      if (uploadError) throw uploadError;
+
+      // Create session record
+      const { data: sessionData, error: sessionError } = await supabase
+        .from('voice_memo_sessions')
+        .insert({
+          user_id: user.id,
+          file_path: fileName,
+          practice_type: '5-4-3-2-1'
+        })
+        .select()
+        .single();
+
+      if (sessionError) throw sessionError;
+
+      setSessionId(sessionData.id);
+      setHasRecording(true);
+      
+    } catch (error) {
+      console.error('Error saving recording:', error);
+      toast({
+        title: "Save Error",
+        description: "Failed to save voice memo.",
+        variant: "destructive",
+      });
+    }
   };
 
   const nextStep = () => {
@@ -104,16 +236,140 @@ export const QuickPractices = () => {
   };
 
   const completePractice = () => {
-    setIsActive(false);
-    setSelectedPractice(null);
-    setCurrentStep(0);
+    if (hasRecording && sessionId) {
+      setShowChoiceDialog(true);
+    } else {
+      setShowCompletion(true);
+    }
+  };
+
+  const handleRecordingChoice = async (keepRecording: boolean) => {
+    if (!sessionId) return;
+
+    try {
+      const { data, error } = await supabase.functions.invoke('voice-memo-choice', {
+        body: { sessionId, keepRecording }
+      });
+
+      if (error) throw error;
+
+      setShowChoiceDialog(false);
+      setShowCompletion(true);
+      
+      toast({
+        title: keepRecording ? "Recording Saved" : "Recording Deleted",
+        description: keepRecording 
+          ? "Your voice memo has been saved securely." 
+          : "Your voice memo has been permanently deleted.",
+      });
+    } catch (error) {
+      console.error('Error processing choice:', error);
+      toast({
+        title: "Error",
+        description: "Failed to process your choice. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   const goBack = () => {
     setIsActive(false);
     setSelectedPractice(null);
     setCurrentStep(0);
+    setIsRecording(false);
+    setHasRecording(false);
+    setShowChoiceDialog(false);
+    setShowCompletion(false);
+    setSessionId(null);
+    setTimeLeft(300);
+    
+    if (mediaRecorder.current && isRecording) {
+      mediaRecorder.current.stop();
+    }
   };
+
+  // Completion Screen
+  if (showCompletion) {
+    return (
+      <Card className="p-8 bg-gradient-to-br from-success/5 to-accent/5 border-success/20 shadow-[var(--shadow-gentle)]" data-component="quick-practices">
+        <div className="text-center space-y-6">
+          <div className="text-4xl">🌟</div>
+          <h3 className="text-2xl font-semibold text-foreground">
+            Practice Complete
+          </h3>
+          <div className="bg-card/50 p-6 rounded-lg border border-border/30">
+            <p className="text-lg text-foreground leading-relaxed italic">
+              "Grounding yourself is brave. You are not your emotions. You are who you decide to become and you chose to regulate. Take it easy."
+            </p>
+          </div>
+          <Button 
+            onClick={goBack}
+            className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-3"
+          >
+            Continue Your Journey
+          </Button>
+        </div>
+      </Card>
+    );
+  }
+
+  // Choice Dialog for Recording
+  if (showChoiceDialog) {
+    const minutes = Math.floor(timeLeft / 60);
+    const seconds = timeLeft % 60;
+    
+    return (
+      <>
+        <Dialog open={showChoiceDialog} onOpenChange={() => {}}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Keep Your Voice Memo?</DialogTitle>
+              <DialogDescription>
+                You recorded observations during your grounding practice. Would you like to keep this recording?
+              </DialogDescription>
+            </DialogHeader>
+            
+            <div className="space-y-4">
+              <div className="bg-muted/20 p-3 rounded-lg text-center">
+                <p className="text-sm text-muted-foreground">
+                  Auto-delete in: <span className="font-mono text-foreground">{minutes}:{seconds.toString().padStart(2, '0')}</span>
+                </p>
+              </div>
+              
+              <div className="flex gap-3">
+                <Button
+                  onClick={() => handleRecordingChoice(false)}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Delete Recording
+                </Button>
+                
+                <Button
+                  onClick={() => handleRecordingChoice(true)}
+                  className="flex-1 bg-primary hover:bg-primary/90"
+                >
+                  <Save className="h-4 w-4 mr-2" />
+                  Keep Recording
+                </Button>
+              </div>
+              
+              <p className="text-xs text-muted-foreground text-center">
+                For your privacy, recordings auto-delete after 5 minutes if no choice is made.
+              </p>
+            </div>
+          </DialogContent>
+        </Dialog>
+        
+        <Card className="p-6 bg-gradient-to-br from-primary/5 to-accent/5 border-primary/20">
+          <div className="text-center">
+            <p className="text-muted-foreground">Processing your choice...</p>
+          </div>
+        </Card>
+      </>
+    );
+  }
 
   if (isActive && selectedPractice) {
     return (
@@ -140,6 +396,48 @@ export const QuickPractices = () => {
               {selectedPractice.content![currentStep]}
             </p>
           </div>
+
+          {/* Voice Memo Controls for 5-4-3-2-1 practice */}
+          {selectedPractice.allowVoiceMemo && currentStep >= 1 && currentStep <= 5 && user && (
+            <div className="bg-muted/20 p-4 rounded-lg border border-muted/40">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-sm font-medium text-foreground">
+                  Record Your Observations
+                </p>
+                {hasRecording && (
+                  <Badge variant="outline" className="text-xs">
+                    Recorded
+                  </Badge>
+                )}
+              </div>
+              
+              <div className="flex gap-2">
+                <Button
+                  onClick={isRecording ? stopRecording : startRecording}
+                  variant={isRecording ? "destructive" : "outline"}
+                  size="sm"
+                  className="flex-1"
+                  disabled={hasRecording && !isRecording}
+                >
+                  {isRecording ? (
+                    <>
+                      <MicOff className="h-4 w-4 mr-2" />
+                      Stop Recording
+                    </>
+                  ) : (
+                    <>
+                      <Mic className="h-4 w-4 mr-2" />
+                      {hasRecording ? 'Recorded' : 'Start Recording'}
+                    </>
+                  )}
+                </Button>
+              </div>
+              
+              <p className="text-xs text-muted-foreground mt-2">
+                Voice memos auto-delete after 5 minutes for your privacy
+              </p>
+            </div>
+          )}
 
           {/* Navigation */}
           <div className="flex gap-3">
@@ -200,9 +498,14 @@ export const QuickPractices = () => {
                     {practice.icon}
                   </div>
                   <div>
-                    <h4 className="font-medium text-foreground group-hover:text-primary transition-colors">
-                      {practice.title}
-                    </h4>
+                    <div className="flex items-center gap-2">
+                      <h4 className="font-medium text-foreground group-hover:text-primary transition-colors">
+                        {practice.title}
+                      </h4>
+                      {practice.allowVoiceMemo && (
+                        <Mic className="h-3 w-3 text-muted-foreground" />
+                      )}
+                    </div>
                     <Badge 
                       variant="outline" 
                       className={`text-xs mt-1 ${categoryColors[practice.category]}`}
