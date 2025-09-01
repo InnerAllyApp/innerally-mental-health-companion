@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { AudioExperience } from './AudioExperience';
+import { QuickPractices } from './QuickPractices';
 
 interface MoodOption {
   emoji: string;
@@ -26,7 +27,7 @@ const moodOptions: MoodOption[] = [
 
 // Crisis moods that trigger immediate support resources
 const crisisMoods = ['crisis'];
-const concerningMoods = ['sad', 'overwhelmed', 'anxious'];
+const concerningMoods = ['sad', 'overwhelmed', 'anxious', 'guilt', 'shame'];
 
 export const MoodCheckIn = () => {
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
@@ -249,10 +250,7 @@ export const MoodCheckIn = () => {
               </p>
             </div>
           </Card>
-          {/* Quick Practices component would go here */}
-          <div className="p-4 bg-muted/20 rounded-lg text-center">
-            <p className="text-muted-foreground">Quick Practices component will be integrated here</p>
-          </div>
+          <QuickPractices />
           <Button 
             variant="outline" 
             size="sm"
