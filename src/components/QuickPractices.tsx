@@ -3,7 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Clock, Heart, Brain, Shield, Mic, MicOff, Play, Pause, Trash2, Save } from 'lucide-react';
+import { Textarea } from '@/components/ui/textarea';
+import { Clock, Heart, Brain, Shield, Mic, MicOff, Play, Pause, Trash2, Save, PenTool } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -17,6 +18,7 @@ interface Practice {
   icon: React.ReactNode;
   content?: string[];
   allowVoiceMemo?: boolean;
+  allowTextInput?: boolean;
 }
 
 const practices: Practice[] = [
@@ -28,6 +30,7 @@ const practices: Practice[] = [
     category: 'grounding',
     icon: <Brain className="h-4 w-4" />,
     allowVoiceMemo: true,
+    allowTextInput: true,
     content: [
       "Take a deep breath and look around you.",
       "Name 5 things you can SEE around you right now.",
@@ -100,6 +103,8 @@ export const QuickPractices = () => {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [timeLeft, setTimeLeft] = useState(300); // 5 minutes in seconds
   const [showCompletion, setShowCompletion] = useState(false);
+  const [textObservations, setTextObservations] = useState<string[]>([]);
+  const [currentObservation, setCurrentObservation] = useState('');
 
   const mediaRecorder = useRef<MediaRecorder | null>(null);
   const audioChunks = useRef<Blob[]>([]);
@@ -132,6 +137,8 @@ export const QuickPractices = () => {
     setSessionId(null);
     setTimeLeft(300);
     setShowCompletion(false);
+    setTextObservations([]);
+    setCurrentObservation('');
   };
 
   const startRecording = async () => {
@@ -230,6 +237,8 @@ export const QuickPractices = () => {
   const nextStep = () => {
     if (selectedPractice && currentStep < selectedPractice.content!.length - 1) {
       setCurrentStep(currentStep + 1);
+      // Load existing observation for this step
+      setCurrentObservation(textObservations[currentStep + 1] || '');
     } else {
       completePractice();
     }
@@ -282,6 +291,8 @@ export const QuickPractices = () => {
     setShowCompletion(false);
     setSessionId(null);
     setTimeLeft(300);
+    setTextObservations([]);
+    setCurrentObservation('');
     
     if (mediaRecorder.current && isRecording) {
       mediaRecorder.current.stop();
@@ -397,45 +408,92 @@ export const QuickPractices = () => {
             </p>
           </div>
 
-          {/* Voice Memo Controls for 5-4-3-2-1 practice */}
-          {selectedPractice.allowVoiceMemo && currentStep >= 1 && currentStep <= 5 && user && (
-            <div className="bg-muted/20 p-4 rounded-lg border border-muted/40">
-              <div className="flex items-center justify-between mb-3">
+          {/* Text Input and Voice Memo for 5-4-3-2-1 practice */}
+          {selectedPractice.allowTextInput && currentStep >= 1 && currentStep <= 5 && (
+            <div className="bg-muted/20 p-4 rounded-lg border border-muted/40 space-y-4">
+              <div className="flex items-center justify-between">
                 <p className="text-sm font-medium text-foreground">
                   Record Your Observations
                 </p>
-                {hasRecording && (
-                  <Badge variant="outline" className="text-xs">
-                    Recorded
-                  </Badge>
-                )}
+                <div className="flex gap-2">
+                  {textObservations[currentStep - 1] && (
+                    <Badge variant="outline" className="text-xs">
+                      <PenTool className="h-3 w-3 mr-1" />
+                      Written
+                    </Badge>
+                  )}
+                  {hasRecording && (
+                    <Badge variant="outline" className="text-xs">
+                      <Mic className="h-3 w-3 mr-1" />
+                      Recorded
+                    </Badge>
+                  )}
+                </div>
               </div>
               
-              <div className="flex gap-2">
+              {/* Text Input */}
+              <div className="space-y-2">
+                <Textarea
+                  value={currentObservation}
+                  onChange={(e) => setCurrentObservation(e.target.value)}
+                  placeholder={`Write what you ${
+                    currentStep === 1 ? 'see' :
+                    currentStep === 2 ? 'hear' :
+                    currentStep === 3 ? 'can touch or feel' :
+                    currentStep === 4 ? 'smell' :
+                    'taste'
+                  }...`}
+                  className="min-h-[80px] resize-none"
+                />
                 <Button
-                  onClick={isRecording ? stopRecording : startRecording}
-                  variant={isRecording ? "destructive" : "outline"}
+                  onClick={() => {
+                    const newObservations = [...textObservations];
+                    newObservations[currentStep - 1] = currentObservation;
+                    setTextObservations(newObservations);
+                    setCurrentObservation('');
+                  }}
                   size="sm"
-                  className="flex-1"
-                  disabled={hasRecording && !isRecording}
+                  variant="outline"
+                  disabled={!currentObservation.trim()}
+                  className="w-full"
                 >
-                  {isRecording ? (
-                    <>
-                      <MicOff className="h-4 w-4 mr-2" />
-                      Stop Recording
-                    </>
-                  ) : (
-                    <>
-                      <Mic className="h-4 w-4 mr-2" />
-                      {hasRecording ? 'Recorded' : 'Start Recording'}
-                    </>
-                  )}
+                  <PenTool className="h-4 w-4 mr-2" />
+                  Save Observation
                 </Button>
               </div>
-              
-              <p className="text-xs text-muted-foreground mt-2">
-                Voice memos auto-delete after 5 minutes for your privacy
-              </p>
+
+              {/* Voice Recording */}
+              {selectedPractice.allowVoiceMemo && user && (
+                <div className="pt-3 border-t border-border/30">
+                  <p className="text-xs text-muted-foreground mb-2">
+                    Or record a voice memo (optional)
+                  </p>
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={isRecording ? stopRecording : startRecording}
+                      variant={isRecording ? "destructive" : "outline"}
+                      size="sm"
+                      className="flex-1"
+                      disabled={hasRecording && !isRecording}
+                    >
+                      {isRecording ? (
+                        <>
+                          <MicOff className="h-4 w-4 mr-2" />
+                          Stop Recording
+                        </>
+                      ) : (
+                        <>
+                          <Mic className="h-4 w-4 mr-2" />
+                          {hasRecording ? 'Recorded' : 'Start Recording'}
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Voice memos auto-delete after 5 minutes for your privacy
+                  </p>
+                </div>
+              )}
             </div>
           )}
 
