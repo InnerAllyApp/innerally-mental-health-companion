@@ -20,6 +20,8 @@ const moodToFrequency = {
   anxious: { base: 528, beat: 6 }, // Love frequency + theta
   angry: { base: 528, beat: 8 }, // Love frequency + alpha
   overwhelmed: { base: 432, beat: 4 }, // Healing frequency + delta
+  guilt: { base: 528, beat: 6 }, // Love frequency + theta
+  shame: { base: 432, beat: 4 }, // Healing frequency + delta
   crisis: { base: 528, beat: 4 } // Love frequency + delta
 } as const;
 
@@ -60,6 +62,14 @@ const soundscapeConfig = {
   overwhelmed: [
     { name: 'Binaural Brainwave', url: 'https://mynoise.net/NoiseMachines/binauralBrainwaveGenerator.php?l=40404040404040404040' },
     { name: 'Silk and Hopes', url: 'https://mynoise.net/NoiseMachines/raphaelAlongTheSilkRoad.php?l=40404040404040404040' }
+  ],
+  guilt: [
+    { name: 'Healing Water', url: 'https://mynoise.net/NoiseMachines/healingWaterSoundscapeGenerator.php?l=40404040404040404040' },
+    { name: 'Anamnesis', url: 'https://mynoise.net/NoiseMachines/anamnesisSoundscapeGenerator.php?l=40404040404040404040' }
+  ],
+  shame: [
+    { name: 'Floating', url: 'https://mynoise.net/NoiseMachines/floatingGenerator.php?l=30303030303030303030' },
+    { name: 'Sleeping Dragon', url: 'https://mynoise.net/NoiseMachines/sleepingDragonToneGenerator.php?l=40404040404040404040' }
   ],
   crisis: [
     { name: 'Floating', url: 'https://mynoise.net/NoiseMachines/floatingGenerator.php?l=30303030303030303030' },

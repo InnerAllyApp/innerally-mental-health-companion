@@ -19,6 +19,8 @@ const moodOptions: MoodOption[] = [
   { emoji: '😰', label: 'Anxious', value: 'anxious' },
   { emoji: '😡', label: 'Angry', value: 'angry' },
   { emoji: '😖', label: 'Overwhelmed', value: 'overwhelmed' },
+  { emoji: '😓', label: 'Guilt', value: 'guilt' },
+  { emoji: '😳', label: 'Shame', value: 'shame' },
   { emoji: '🆘', label: 'In Crisis', value: 'crisis' },
 ];
 
