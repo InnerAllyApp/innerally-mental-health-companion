@@ -2,7 +2,7 @@ import { HeroSection } from '@/components/HeroSection';
 import { AffirmationCard } from '@/components/AffirmationCard';
 import { MoodCheckIn } from '@/components/MoodCheckIn';
 import { VisionBoard } from '@/components/VisionBoard';
-import { QuickPractices } from '@/components/QuickPractices';
+
 import { AuthButton } from '@/components/AuthButton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -34,9 +34,8 @@ const Index = () => {
         </div>
 
         {/* Growth & Practice Row */}
-        <div className="grid lg:grid-cols-2 gap-8">
+        <div className="grid lg:grid-cols-1 gap-8">
           <VisionBoard />
-          <QuickPractices />
         </div>
 
         {/* Daily Reflection Section */}
