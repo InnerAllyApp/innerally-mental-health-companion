@@ -130,6 +130,7 @@ export const QuickPractices = () => {
   }, [timeLeft, showChoiceDialog, sessionId]);
 
   const startPractice = (practice: Practice) => {
+    console.log('🧘‍♀️ Starting practice:', practice.title);
     setSelectedPractice(practice);
     setCurrentStep(0);
     setIsActive(true);
@@ -235,11 +236,14 @@ export const QuickPractices = () => {
   };
 
   const nextStep = () => {
+    console.log('👆 Next step clicked - Current step:', currentStep);
     if (selectedPractice && currentStep < selectedPractice.content!.length - 1) {
       setCurrentStep(currentStep + 1);
+      console.log('📍 Moving to step:', currentStep + 1);
       // Load existing observation for this step
       setCurrentObservation(textObservations[currentStep + 1] || '');
     } else {
+      console.log('✅ Practice complete, finishing');
       completePractice();
     }
   };

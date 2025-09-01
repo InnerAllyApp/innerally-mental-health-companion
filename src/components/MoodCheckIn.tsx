@@ -80,14 +80,18 @@ export const MoodCheckIn = () => {
   const isConcerningMood = selectedMood && concerningMoods.includes(selectedMood);
 
   const handleSubmit = () => {
+    console.log('📝 Submit clicked - Mood:', selectedMood, 'Pathway:', selectedPathway);
     if (selectedMood && selectedPathway) {
       if (isCrisisMood) {
+        console.log('🆘 Crisis mood detected, showing grounding');
         setShowCrisisGrounding(true);
       } else if (selectedPathway === 'nurture') {
+        console.log('🌱 Nurture pathway - directing to audio');
         // Direct to audio experience for nurture pathway
         setSelectedRegulation('audio');
         setIsSubmitted(true);
       } else {
+        console.log('⚖️ Regulate pathway - showing choice');
         // Show regulation choice for regulate pathway
         setShowRegulationChoice(true);
       }
@@ -110,6 +114,7 @@ export const MoodCheckIn = () => {
   };
 
   const handlePathwaySelect = (pathway: 'nurture' | 'regulate') => {
+    console.log('🔄 Pathway selected:', pathway);
     setSelectedPathway(pathway);
     setSelectedMood(null); // Reset mood when switching pathways
   };
@@ -429,7 +434,10 @@ export const MoodCheckIn = () => {
           {currentPathway.moods.map((mood) => (
             <button
               key={mood.value}
-              onClick={() => setSelectedMood(mood.value)}
+              onClick={() => {
+                console.log('🎭 Mood selected:', mood.value);
+                setSelectedMood(mood.value);
+              }}
               className={`p-3 rounded-lg border transition-[var(--transition-healing)] text-center hover:scale-105 ${
                 selectedMood === mood.value
                   ? `${selectedPathway === 'nurture' ? 'bg-[hsl(var(--nurture-primary)_/_0.2)] border-[hsl(var(--nurture-primary))] text-[hsl(var(--nurture-primary))]' : 'bg-[hsl(var(--regulate-primary)_/_0.2)] border-[hsl(var(--regulate-primary))] text-[hsl(var(--regulate-primary))]'}`
