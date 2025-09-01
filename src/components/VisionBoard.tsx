@@ -13,7 +13,7 @@ const sampleVisions: VisionItem[] = [
   {
     id: '1',
     title: 'Confident Decision-Maker',
-    description: 'Someone who trusts her intuition and acts with self-assurance',
+    description: 'Someone who trusts their intuition and acts with self-assurance',
     progress: 65
   },
   {
