@@ -69,6 +69,7 @@ export const AudioExperience = ({ selectedMood, isVisible, audioType: initialAud
   const [audioType, setAudioType] = useState<'binaural' | 'soundscape'>(() => {
     return initialAudioType || localStorage.getItem('preferred-audio-type') as 'binaural' | 'soundscape' || 'binaural';
   });
+  const [selectedSoundscape, setSelectedSoundscape] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState([0.3]);
   const [duration, setDuration] = useState([5]);
@@ -267,27 +268,76 @@ export const AudioExperience = ({ selectedMood, isVisible, audioType: initialAud
               {soundscapes && (
                 <>
                   <div className="text-sm text-muted-foreground bg-muted/30 p-3 rounded-lg">
-                    <p className="mb-2"><strong>Guided Soundscape Experience</strong></p>
-                    <p className="text-xs mb-2">These soundscapes will open MyNoise.net in a new tab with optimized settings for your current mood.</p>
+                    <p className="mb-2"><strong>Healing Soundscape Curation</strong></p>
+                    <p className="text-xs mb-2">
+                      Choose a soundscape and we'll layer it with therapeutic binaural beats for your mood.
+                    </p>
+                    <p className="text-xs">
+                      🎧 <strong>Headphones recommended</strong> for full binaural effect
+                    </p>
                   </div>
 
                   <div className="space-y-2">
+                    <p className="text-sm font-medium text-foreground">Select your soundscape:</p>
                     {soundscapes.map((soundscape, index) => (
                       <Button
                         key={index}
-                        variant="outline"
-                        onClick={() => handleSoundscapeClick(soundscape.url, soundscape.name)}
-                        className="w-full justify-between bg-muted/20 hover:bg-muted/40 border-primary/20"
+                        variant={selectedSoundscape === soundscape.name ? "default" : "outline"}
+                        onClick={() => setSelectedSoundscape(soundscape.name)}
+                        className="w-full justify-start bg-muted/20 hover:bg-muted/40 border-primary/20"
                       >
                         <span>{soundscape.name}</span>
-                        <ExternalLink className="h-4 w-4" />
                       </Button>
                     ))}
                   </div>
+                  
+                  {selectedSoundscape && (
+                    <div className="space-y-3 p-4 bg-primary/5 rounded-lg border border-primary/20">
+                      <p className="text-sm font-medium text-foreground">
+                        Binaural Configuration for {selectedSoundscape}:
+                      </p>
+                      
+                      {frequencies && (
+                        <div className="text-xs text-muted-foreground space-y-1">
+                          <p>Base Frequency: {frequencies.base}Hz</p>
+                          <p>Binaural Beat: {frequencies.beat}Hz</p>
+                        </div>
+                      )}
 
-                  <div className="text-xs text-muted-foreground bg-muted/20 p-3 rounded-lg">
-                    <p>💫 <strong>After your session:</strong> Return here to continue your healing journey</p>
-                  </div>
+                      <div className="space-y-3">
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">
+                            Duration: {duration[0]} minutes
+                          </label>
+                          <Slider value={duration} onValueChange={setDuration} max={30} min={1} step={1} className="w-full" />
+                        </div>
+
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">
+                            Volume: {Math.round(volume[0] * 100)}%
+                          </label>
+                          <Slider value={volume} onValueChange={handleVolumeChange} max={1} min={0} step={0.1} className="w-full" />
+                        </div>
+                      </div>
+
+                      <Button
+                        onClick={isPlaying ? stopAudio : startAudio}
+                        className={`w-full ${isPlaying ? 'bg-secondary hover:bg-secondary/90' : 'bg-primary hover:bg-primary/90'}`}
+                      >
+                        {isPlaying ? (
+                          <>
+                            <Pause className="h-4 w-4 mr-2" />
+                            Stop Curated Experience
+                          </>
+                        ) : (
+                          <>
+                            <Play className="h-4 w-4 mr-2" />
+                            Start Curated Experience
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  )}
                 </>
               )}
             </div>

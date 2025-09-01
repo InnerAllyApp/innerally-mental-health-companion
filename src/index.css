@@ -20,33 +20,33 @@ All colors MUST be HSL for consistent theming.
     --popover: 180 40% 98%;
     --popover-foreground: 158 40% 20%;
 
-    /* NURTURE & GROW PATHWAY - Tropical warmth (greens, turquoise, warm yellows) */
-    --nurture-primary: 172 85% 55%; /* Tropical turquoise */
-    --nurture-secondary: 142 71% 45%; /* Growth green */
-    --nurture-accent: 45 95% 65%; /* Warm yellow */
+    /* NURTURE & GROW PATHWAY - Softer tropical warmth */
+    --nurture-primary: 172 65% 45%; /* Softer tropical turquoise */
+    --nurture-secondary: 142 60% 40%; /* Softer growth green */
+    --nurture-accent: 45 85% 55%; /* Softer warm yellow */
     --nurture-foreground: 158 40% 20%;
 
-    /* PROCESS & REGULATE PATHWAY - Calming blues and grays */
-    --regulate-primary: 210 75% 70%; /* Soft blue */
-    --regulate-secondary: 215 25% 75%; /* Calming gray */
-    --regulate-accent: 200 85% 85%; /* Light blue */
+    /* PROCESS & REGULATE PATHWAY - Gentle calming blues and grays */
+    --regulate-primary: 210 60% 60%; /* Gentler soft blue */
+    --regulate-secondary: 215 20% 65%; /* Softer calming gray */
+    --regulate-accent: 200 70% 75%; /* Softer light blue */
     --regulate-foreground: 210 30% 30%;
 
-    /* Primary - Healing Teal (main brand) */
-    --primary: 172 85% 55%;
+    /* Primary - Softer Healing Teal (main brand) */
+    --primary: 172 65% 45%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 172 85% 75%;
+    --primary-glow: 172 65% 65%;
 
-    /* Secondary - Warm Natural */
-    --secondary: 142 71% 45%;
+    /* Secondary - Softer Natural */
+    --secondary: 142 60% 40%;
     --secondary-foreground: 0 0% 100%;
 
     /* Muted colors - subtle background elements */
     --muted: 195 30% 92%;
     --muted-foreground: 158 25% 45%;
 
-    /* Accent - Tropical Coral */
-    --accent: 172 85% 75%;
+    /* Accent - Softer Tropical Coral */
+    --accent: 172 65% 65%;
     --accent-foreground: 158 40% 20%;
 
     /* Success - Growth Green */
