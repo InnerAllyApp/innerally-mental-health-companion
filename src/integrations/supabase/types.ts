@@ -38,6 +38,54 @@ export type Database = {
         }
         Relationships: []
       }
+      anger_processing_responses: {
+        Row: {
+          aligned_action: string | null
+          auto_delete_at: string | null
+          created_at: string
+          emotions: Json | null
+          expires_at: string | null
+          id: string
+          keep_recording: boolean | null
+          perspective_shift: string | null
+          session_id: string | null
+          updated_at: string
+          user_id: string
+          voice_recording_path: string | null
+          what_happened: string | null
+        }
+        Insert: {
+          aligned_action?: string | null
+          auto_delete_at?: string | null
+          created_at?: string
+          emotions?: Json | null
+          expires_at?: string | null
+          id?: string
+          keep_recording?: boolean | null
+          perspective_shift?: string | null
+          session_id?: string | null
+          updated_at?: string
+          user_id: string
+          voice_recording_path?: string | null
+          what_happened?: string | null
+        }
+        Update: {
+          aligned_action?: string | null
+          auto_delete_at?: string | null
+          created_at?: string
+          emotions?: Json | null
+          expires_at?: string | null
+          id?: string
+          keep_recording?: boolean | null
+          perspective_shift?: string | null
+          session_id?: string | null
+          updated_at?: string
+          user_id?: string
+          voice_recording_path?: string | null
+          what_happened?: string | null
+        }
+        Relationships: []
+      }
       grounding_sessions: {
         Row: {
           completed_at: string | null
@@ -308,6 +356,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      cleanup_expired_anger_responses: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       cleanup_expired_grounding_sessions: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -321,6 +373,10 @@ export type Database = {
         Returns: undefined
       }
       cleanup_old_accomplishments: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_old_anger_responses: {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }

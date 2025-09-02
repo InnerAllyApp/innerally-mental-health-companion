@@ -5,6 +5,7 @@ import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { AudioExperience } from './AudioExperience';
 import { GroundingPractice } from './GroundingPractice';
 import { QuickPractices } from './QuickPractices';
+import { AngerProcessing } from './AngerProcessing';
 
 interface MoodOption {
   emoji: string;
@@ -78,7 +79,7 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [showCrisisGrounding, setShowCrisisGrounding] = useState(false);
   const [showRegulationChoice, setShowRegulationChoice] = useState(false);
-  const [selectedRegulation, setSelectedRegulation] = useState<'audio' | 'practices' | null>(null);
+  const [selectedRegulation, setSelectedRegulation] = useState<'audio' | 'practices' | 'anger-processing' | null>(null);
   const [audioType, setAudioType] = useState<'binaural' | 'soundscape'>('binaural');
   
   const isCrisisMood = selectedMood && crisisMoods.includes(selectedMood);
@@ -110,7 +111,7 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
     console.log('Selected practice:', practiceType);
   };
 
-  const handleRegulationChoice = (type: 'audio' | 'practices', musicType?: 'binaural' | 'soundscape') => {
+  const handleRegulationChoice = (type: 'audio' | 'practices' | 'anger-processing', musicType?: 'binaural' | 'soundscape') => {
     console.log('🎯 Regulation choice made:', { type, musicType, selectedMood });
     console.log('🔍 Current state before update:', { selectedRegulation, isSubmitted, showRegulationChoice });
     setSelectedRegulation(type);
@@ -190,6 +191,25 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
               </Button>
             </div>
 
+            {/* Anger Processing - Special handling for angry mood */}
+            {selectedMood === 'angry' && (
+              <Button
+                onClick={() => handleRegulationChoice('anger-processing')}
+                variant="outline"
+                className="w-full p-3 sm:p-4 h-auto text-left border-[hsl(var(--regulate-primary)_/_0.3)] hover:bg-[hsl(var(--regulate-primary)_/_0.1)]"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="text-xl shrink-0">💭</div>
+                  <div className="min-w-0">
+                    <h5 className="font-medium text-[hsl(var(--regulate-foreground))] mb-1">Process Your Anger</h5>
+                    <p className="text-sm text-muted-foreground">
+                      Guided questions to understand and work through your anger safely
+                    </p>
+                  </div>
+                </div>
+              </Button>
+            )}
+
             {/* Quick Practices */}
             <Button
               onClick={() => handleRegulationChoice('practices')}
@@ -199,9 +219,14 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
               <div className="flex items-start gap-3">
                 <div className="text-xl shrink-0">⏱️</div>
                 <div className="min-w-0">
-                  <h5 className="font-medium text-[hsl(var(--regulate-foreground))] mb-1">Quick Practices</h5>
+                  <h5 className="font-medium text-[hsl(var(--regulate-foreground))] mb-1">
+                    {selectedMood === 'angry' ? '5-4-3-2-1 Grounding' : 'Quick Practices'}
+                  </h5>
                   <p className="text-sm text-muted-foreground">
-                    Guided mental exercises and grounding techniques (2-5 minutes)
+                    {selectedMood === 'angry' 
+                      ? 'Ground yourself using your senses to find calm'
+                      : 'Guided mental exercises and grounding techniques (2-5 minutes)'
+                    }
                   </p>
                 </div>
               </div>
@@ -279,6 +304,17 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
           >
             ← Start over
           </Button>
+        </div>
+      );
+    }
+
+    if (selectedRegulation === 'anger-processing') {
+      return (
+        <div className="space-y-4">
+          <AngerProcessing onComplete={() => {
+            setIsSubmitted(false);
+            resetToPathwaySelection();
+          }} />
         </div>
       );
     }
