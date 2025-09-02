@@ -117,6 +117,15 @@ export const AffirmationCard = ({ affirmation, futureYou }: AffirmationCardProps
             </div>
           </div>
         )}
+
+        {/* Intention Saved Confirmation */}
+        {intentionSaved && (
+          <div className="text-center p-4 bg-success/10 border border-success/20 rounded-lg">
+            <p className="text-sm text-success font-medium">
+              ✨ Your intention has been set for today
+            </p>
+          </div>
+        )}
       </div>
     </Card>
   );
