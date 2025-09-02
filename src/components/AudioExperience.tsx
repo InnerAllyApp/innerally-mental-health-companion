@@ -27,23 +27,23 @@ const moodToFrequency = {
 
 const soundscapeConfig = {
   growing: [
-    { name: '🌱 Autumn Walk', url: 'https://mynoise.net/NoiseMachines/autumnWalkSoundscapeGenerator.php?l=40404040404020202020' },
-    { name: '🌱 Primeval Forest', url: 'https://mynoise.net/NoiseMachines/primevalEuropeanForestSoundscapeGenerator.php?l=30303030303030303030' },
-    { name: '🌱 Take It Easy', url: 'https://mynoise.net/NoiseMachines/takeItEasySoundscapeGenerator.php?l=30303030303030303030' }
+    { name: 'Autumn Walk', url: 'https://mynoise.net/NoiseMachines/autumnWalkSoundscapeGenerator.php?l=40404040404020202020' },
+    { name: 'Primeval Forest', url: 'https://mynoise.net/NoiseMachines/primevalEuropeanForestSoundscapeGenerator.php?l=30303030303030303030' },
+    { name: 'Take It Easy', url: 'https://mynoise.net/NoiseMachines/paulNagleSequenceGenerator.php?l=40404040404040404040' }
   ],
   healing: [
-    { name: '💙 Singing Bowls', url: 'https://mynoise.net/NoiseMachines/singingBowlsDroneGenerator.php?l=50505050505050505050' },
-    { name: '💙 Temple Bells', url: 'https://mynoise.net/NoiseMachines/windchimesGenerator.php?l=40404040404040404040' },
-    { name: '💙 Zen Garden', url: 'https://mynoise.net/NoiseMachines/zenGardenNoiseGenerator.php?l=40404040404040404040' }
+    { name: 'Singing Bowls', url: 'https://mynoise.net/NoiseMachines/singingBowlsDroneGenerator.php?l=50505050505050505050' },
+    { name: 'Temple Bells', url: 'https://mynoise.net/NoiseMachines/windchimesGenerator.php?l=40404040404040404040' },
+    { name: 'Zen Garden', url: 'https://mynoise.net/NoiseMachines/magicMeditationGenerator.php?l=40404040404040404040' }
   ],
   centered: [
-    { name: '😌 Bamboo Garden', url: 'https://mynoise.net/NoiseMachines/bambooGardenSoundscapeGenerator.php?l=40404040404040404040' },
-    { name: '😌 Japanese Garden', url: 'https://mynoise.net/NoiseMachines/japaneseGardenSoundscapeGenerator.php?l=30303030303030303030' },
-    { name: '😌 Spring Walk', url: 'https://mynoise.net/NoiseMachines/springWalkSoundscapeGenerator.php?l=30303030303030303030' }
+    { name: 'Bamboo Garden', url: 'https://mynoise.net/NoiseMachines/bambooGardenSoundscapeGenerator.php?l=40404040404040404040' },
+    { name: 'Japanese Garden', url: 'https://mynoise.net/NoiseMachines/japaneseGardenSoundscapeGenerator.php?l=30303030303030303030' },
+    { name: 'Spring Walk', url: 'https://mynoise.net/NoiseMachines/springWalkSoundscapeGenerator.php?l=40404040404020202020' }
   ],
   gentle: [
-    { name: '🌙 Sleeping Dragon', url: 'https://mynoise.net/NoiseMachines/sleepingDragonToneGenerator.php?l=40404040404040404040' },
-    { name: '🌙 Anamnesis', url: 'https://mynoise.net/NoiseMachines/anamnesisNoiseGenerator.php?l=40404040404040404040' }
+    { name: 'Sleeping Dragon', url: 'https://mynoise.net/NoiseMachines/sleepingDragonToneGenerator.php?l=40404040404040404040' },
+    { name: 'Anamnesis', url: 'https://mynoise.net/NoiseMachines/anamnesisSoundscapeGenerator.php?l=40404040404040404040' }
   ],
   sad: [
     { name: 'Rainy Day', url: 'https://mynoise.net/NoiseMachines/rainNoiseGenerator.php?l=40404040404040404040' }
@@ -70,7 +70,11 @@ const soundscapeConfig = {
 } as const;
 
 export const AudioExperience = ({ selectedMood, isVisible, audioType: initialAudioType }: AudioExperienceProps) => {
+  // Nurture moods only show soundscapes, no binaural option
+  const isNurtureMood = selectedMood && ['growing', 'healing', 'centered', 'gentle'].includes(selectedMood);
+  
   const [audioType, setAudioType] = useState<'binaural' | 'soundscape'>(() => {
+    if (isNurtureMood) return 'soundscape';
     return initialAudioType || localStorage.getItem('preferred-audio-type') as 'binaural' | 'soundscape' || 'binaural';
   });
   const [selectedSoundscape, setSelectedSoundscape] = useState<string | null>(null);
@@ -211,7 +215,7 @@ export const AudioExperience = ({ selectedMood, isVisible, audioType: initialAud
         </div>
 
         <div className="space-y-4">
-          {audioType === 'binaural' ? (
+          {audioType === 'binaural' && !isNurtureMood ? (
             <div className="space-y-4">
               {frequencies && (
                 <>
@@ -281,18 +285,92 @@ export const AudioExperience = ({ selectedMood, isVisible, audioType: initialAud
                     </p>
                   </div>
 
-                  <div className="space-y-2">
-                    <p className="text-sm font-medium text-foreground">Select your soundscape:</p>
-                    {soundscapes.map((soundscape, index) => (
-                      <Button
-                        key={index}
-                        variant={selectedSoundscape === soundscape.name ? "default" : "outline"}
-                        onClick={() => setSelectedSoundscape(soundscape.name)}
-                        className="w-full justify-start bg-muted/20 hover:bg-muted/40 border-primary/20"
-                      >
-                        <span>{soundscape.name}</span>
-                      </Button>
-                    ))}
+                  <div className="space-y-3">
+                    {isNurtureMood ? (
+                      <>
+                        <div className="space-y-2">
+                          <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                            🌱 Growing
+                          </h4>
+                          {soundscapes.slice(0, 3).map((soundscape, index) => (
+                            <Button
+                              key={index}
+                              variant="outline"
+                              onClick={() => handleSoundscapeClick(soundscape.url, soundscape.name)}
+                              className="w-full justify-between bg-muted/20 hover:bg-muted/40 border-primary/20"
+                            >
+                              <span>{soundscape.name}</span>
+                              <ExternalLink className="h-4 w-4" />
+                            </Button>
+                          ))}
+                        </div>
+
+                        <div className="space-y-2">
+                          <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                            💙 Healing
+                          </h4>
+                          {soundscapeConfig.healing.map((soundscape, index) => (
+                            <Button
+                              key={index}
+                              variant="outline"
+                              onClick={() => handleSoundscapeClick(soundscape.url, soundscape.name)}
+                              className="w-full justify-between bg-muted/20 hover:bg-muted/40 border-primary/20"
+                            >
+                              <span>{soundscape.name}</span>
+                              <ExternalLink className="h-4 w-4" />
+                            </Button>
+                          ))}
+                        </div>
+
+                        <div className="space-y-2">
+                          <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                            😌 Centered
+                          </h4>
+                          {soundscapeConfig.centered.map((soundscape, index) => (
+                            <Button
+                              key={index}
+                              variant="outline"
+                              onClick={() => handleSoundscapeClick(soundscape.url, soundscape.name)}
+                              className="w-full justify-between bg-muted/20 hover:bg-muted/40 border-primary/20"
+                            >
+                              <span>{soundscape.name}</span>
+                              <ExternalLink className="h-4 w-4" />
+                            </Button>
+                          ))}
+                        </div>
+
+                        <div className="space-y-2">
+                          <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                            🌙 Gentle
+                          </h4>
+                          {soundscapeConfig.gentle.map((soundscape, index) => (
+                            <Button
+                              key={index}
+                              variant="outline"
+                              onClick={() => handleSoundscapeClick(soundscape.url, soundscape.name)}
+                              className="w-full justify-between bg-muted/20 hover:bg-muted/40 border-primary/20"
+                            >
+                              <span>{soundscape.name}</span>
+                              <ExternalLink className="h-4 w-4" />
+                            </Button>
+                          ))}
+                        </div>
+                      </>
+                    ) : (
+                      <div className="space-y-2">
+                        <p className="text-sm font-medium text-foreground">Select your soundscape:</p>
+                        {soundscapes.map((soundscape, index) => (
+                          <Button
+                            key={index}
+                            variant={selectedSoundscape === soundscape.name ? "default" : "outline"}
+                            onClick={() => setSelectedSoundscape(soundscape.name)}
+                            className="w-full justify-start bg-muted/20 hover:bg-muted/40 border-primary/20"
+                          >
+                            <span>{soundscape.name}</span>
+                          </Button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                   
                   {selectedSoundscape && (
