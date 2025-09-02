@@ -298,7 +298,7 @@ export const QuickPractices = () => {
       <Card className="p-8 bg-gradient-to-br from-success/5 to-accent/5 border-success/20 shadow-[var(--shadow-gentle)]" data-component="quick-practices">
         <div className="text-center space-y-6">
           <div className="text-4xl">🌟</div>
-          <h3 className="text-2xl font-semibold text-foreground">
+          <h3 className="text-2xl font-semibold text-[hsl(186,85%,50%)]">
             Practice Complete
           </h3>
           <div className="bg-card/50 p-6 rounded-lg border border-border/30">

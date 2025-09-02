@@ -236,8 +236,8 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
             <Card className="p-4 bg-gradient-to-br from-success/5 to-success/10 border-success/30">
               <div className="text-center space-y-2">
                 <div className="text-xl">🌟</div>
-                <h3 className="font-semibold text-success-foreground">Practice Complete</h3>
-                <p className="text-sm text-success-foreground/80">
+                <h3 className="font-semibold text-[hsl(186,85%,50%)]">Practice Complete</h3>
+                <p className="text-sm text-[hsl(186,85%,50%)]/80">
                   You've taken an important step in caring for yourself
                 </p>
               </div>
