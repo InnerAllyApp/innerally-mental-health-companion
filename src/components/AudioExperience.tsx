@@ -75,6 +75,8 @@ export const AudioExperience = ({ selectedMood, isVisible, audioType: initialAud
   // Nurture moods only show soundscapes, no binaural option
   const isNurtureMood = selectedMood && ['growing', 'healing', 'centered', 'gentle'].includes(selectedMood);
   
+  console.log('🎵 AudioExperience props:', { selectedMood, isVisible, initialAudioType, isNurtureMood });
+  
   const [audioType, setAudioType] = useState<'binaural' | 'soundscape'>(() => {
     if (isNurtureMood) return 'soundscape';
     return initialAudioType || localStorage.getItem('preferred-audio-type') as 'binaural' | 'soundscape' || 'binaural';
@@ -217,6 +219,10 @@ export const AudioExperience = ({ selectedMood, isVisible, audioType: initialAud
         </div>
 
         <div className="space-y-4">
+          {(() => {
+            console.log('🎛️ Audio controls:', { audioType, isNurtureMood, frequencies });
+            return null;
+          })()}
           {audioType === 'binaural' && !isNurtureMood ? (
             <div className="space-y-4">
               {frequencies && (
