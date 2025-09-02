@@ -89,14 +89,14 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
     },
     { 
       title: "3 Things You Touch", 
-      content: "Focus on 3 different areas: your chest, stomach, or shoulders. Touch the area that you feel the tightness in and breathe into the sensations.",
+      content: "Focus on one area: your chest, stomach, or shoulders. Touch the area that you feel the tightness in and breathe into the sensations.",
       icon: <Hand className="h-5 w-5" />,
       responseType: 'touch',
       hasSensations: true
     },
     { 
       title: "Touch Sensations", 
-      content: "For each area you touched, notice: Is it heavy or light? Tight or loose? Hot or cool? Numb or neutral?",
+      content: "For the area you touched, notice: Is it heavy or light? Tight or loose? Hot or cool? Numb or neutral?",
       icon: <Zap className="h-5 w-5" />,
       isSensationStep: true
     },
@@ -461,7 +461,7 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
     switch (step.responseType) {
       case 'see': return seeResponses.length >= 5;
       case 'hear': return hearResponses.length >= 4;
-      case 'touch': return touchResponses.length >= 3;
+      case 'touch': return touchResponses.length >= 1;
       case 'smell': return smellResponses.length >= 2;
       case 'taste': return tasteResponses.length >= 1;
       default: return true;
@@ -469,7 +469,7 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
   };
 
   const canProceedFromSensationStep = () => {
-    return touchSensations.length >= 3;
+    return touchSensations.length >= 1;
   };
 
   const canProceedFromStrongest = () => {
@@ -598,7 +598,7 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
         {currentStepData.isSensationStep && (
           <div className="bg-muted/20 p-4 rounded-lg border border-muted/40 space-y-4">
             <p className="text-sm font-medium text-foreground">
-              Record Sensations ({touchSensations.length} / 3)
+              Record Sensations ({touchSensations.length} / 1)
             </p>
             
             <div className="space-y-3">
