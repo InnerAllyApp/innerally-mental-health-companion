@@ -1,5 +1,6 @@
 import { HeroSection } from '@/components/HeroSection';
 import { AffirmationCard } from '@/components/AffirmationCard';
+import { MoodCheckIn } from '@/components/MoodCheckIn';
 import { VisionBoard } from '@/components/VisionBoard';
 import { AuthButton } from '@/components/AuthButton';
 import { BeginJourneyDialog } from '@/components/BeginJourneyDialog';
@@ -85,11 +86,12 @@ const Index = () => {
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-12 space-y-4 sm:space-y-8">
         {/* Daily Focus Row */}
-        <div className="grid md:grid-cols-1 lg:grid-cols-1 gap-4 sm:gap-6 lg:gap-8">
+        <div className="grid md:grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
           <AffirmationCard 
             affirmation="I'm rewiring my brain with every conscious choice I make"
             futureYou={latestIntention?.content || "You're becoming someone who trusts their intuition and acts with confidence."}
           />
+          <MoodCheckIn isFrequentUser={isWithin24Hours} />
         </div>
         
         <BeginJourneyDialog 
