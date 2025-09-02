@@ -79,7 +79,9 @@ export const AudioExperience = ({ selectedMood, isVisible, audioType: initialAud
   
   const [audioType, setAudioType] = useState<'binaural' | 'soundscape'>(() => {
     if (isNurtureMood) return 'soundscape';
-    return initialAudioType || localStorage.getItem('preferred-audio-type') as 'binaural' | 'soundscape' || 'binaural';
+    // Always respect the initialAudioType when provided
+    if (initialAudioType) return initialAudioType;
+    return localStorage.getItem('preferred-audio-type') as 'binaural' | 'soundscape' || 'binaural';
   });
   const [selectedSoundscape, setSelectedSoundscape] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -223,15 +225,15 @@ export const AudioExperience = ({ selectedMood, isVisible, audioType: initialAud
             console.log('🎛️ Audio controls:', { audioType, isNurtureMood, frequencies });
             return null;
           })()}
-          {audioType === 'binaural' && !isNurtureMood ? (
+          {audioType === 'binaural' ? (
             <div className="space-y-4">
               {frequencies && (
                 <>
-                  <div className="text-sm text-muted-foreground bg-muted/30 p-3 rounded-lg">
-                    <p className="mb-1"><strong>Base Frequency:</strong> {frequencies.base}Hz</p>
-                    <p className="mb-2"><strong>Binaural Beat:</strong> {frequencies.beat}Hz</p>
-                    <p className="text-xs">🎧 <strong>Headphones required for binaural effect</strong></p>
-                  </div>
+                   <div className="text-sm text-muted-foreground bg-muted/30 p-3 rounded-lg">
+                     <p className="mb-1"><strong>Base Frequency:</strong> {frequencies.base}Hz</p>
+                     <p className="mb-2"><strong>Binaural Beat:</strong> {frequencies.beat}Hz</p>
+                     <p className="text-xs">🎧 <strong>Headphones required for binaural effect</strong></p>
+                   </div>
 
                   <div className="space-y-3">
                     <div>
@@ -283,11 +285,11 @@ export const AudioExperience = ({ selectedMood, isVisible, audioType: initialAud
             <div className="space-y-4">
               {soundscapes && (
                 <>
-                   <div className="text-sm text-muted-foreground bg-muted/30 p-3 rounded-lg">
-                     <p className="text-xs">
-                       🎧 Headphones recommended. Choose a soundscape for a therapeutic session.
-                     </p>
-                   </div>
+                    <div className="text-sm text-muted-foreground bg-muted/30 p-3 rounded-lg">
+                      <p className="text-xs">
+                        🎧 Headphones recommended. Choose a soundscape for a therapeutic session.
+                      </p>
+                    </div>
 
                     <div className="space-y-3">
                       {isNurtureMood ? (
