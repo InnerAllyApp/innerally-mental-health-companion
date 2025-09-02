@@ -154,45 +154,26 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
             </p>
           </div>
 
-          <div className="space-y-3">
-            {/* Audio Experience Options */}
-            <div className="space-y-2">
-              
-              <Button
-                onClick={() => handleRegulationChoice('audio', 'binaural')}
-                variant="outline"
-                className="w-full p-3 sm:p-4 h-auto text-left border-[hsl(var(--regulate-primary)_/_0.3)] hover:bg-[hsl(var(--regulate-primary)_/_0.1)]"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="text-xl shrink-0">🎧</div>
-                  <div className="min-w-0">
-                    <h5 className="font-medium text-[hsl(var(--regulate-foreground))] mb-1">Binaural Beats</h5>
-                    <p className="text-sm text-muted-foreground">
-                      Therapeutic frequencies designed for your current emotional state
-                    </p>
-                  </div>
+            <div className="space-y-3">
+            {/* Healing Soundscapes */}
+            <Button
+              onClick={() => handleRegulationChoice('audio', 'soundscape')}
+              variant="outline"
+              className="w-full p-3 sm:p-4 h-auto text-left border-[hsl(var(--regulate-primary)_/_0.3)] hover:bg-[hsl(var(--regulate-primary)_/_0.1)]"
+            >
+              <div className="flex items-start gap-3">
+                <div className="text-xl shrink-0">🌊</div>
+                <div className="min-w-0">
+                  <h5 className="font-medium text-[hsl(var(--regulate-foreground))] mb-1">Healing Soundscapes</h5>
+                  <p className="text-sm text-muted-foreground">
+                    Curated environmental sounds to soothe and ground you
+                  </p>
                 </div>
-              </Button>
+              </div>
+            </Button>
 
-              <Button
-                onClick={() => handleRegulationChoice('audio', 'soundscape')}
-                variant="outline"
-                className="w-full p-3 sm:p-4 h-auto text-left border-[hsl(var(--regulate-primary)_/_0.3)] hover:bg-[hsl(var(--regulate-primary)_/_0.1)]"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="text-xl shrink-0">🌊</div>
-                  <div className="min-w-0">
-                    <h5 className="font-medium text-[hsl(var(--regulate-foreground))] mb-1">Healing Soundscapes</h5>
-                    <p className="text-sm text-muted-foreground">
-                      Curated environmental sounds to soothe and ground you
-                    </p>
-                  </div>
-                </div>
-              </Button>
-            </div>
-
-            {/* Anger Processing - Special handling for angry mood */}
-            {selectedMood === 'angry' && (
+            {/* Anger Processing - Only for angry mood */}
+            {selectedMood === 'angry' ? (
               <Button
                 onClick={() => handleRegulationChoice('anger-processing')}
                 variant="outline"
@@ -208,29 +189,43 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
                   </div>
                 </div>
               </Button>
-            )}
+            ) : (
+              <>
+                {/* 5-4-3-2-1 Grounding for non-angry moods */}
+                <Button
+                  onClick={() => handleRegulationChoice('practices')}
+                  variant="outline"
+                  className="w-full p-3 sm:p-4 h-auto text-left border-[hsl(var(--regulate-primary)_/_0.3)] hover:bg-[hsl(var(--regulate-primary)_/_0.1)]"
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="text-xl shrink-0">⏱️</div>
+                    <div className="min-w-0">
+                      <h5 className="font-medium text-[hsl(var(--regulate-foreground))] mb-1">5-4-3-2-1 Grounding</h5>
+                      <p className="text-sm text-muted-foreground">
+                        Ground yourself using your senses to find calm
+                      </p>
+                    </div>
+                  </div>
+                </Button>
 
-            {/* Quick Practices */}
-            <Button
-              onClick={() => handleRegulationChoice('practices')}
-              variant="outline"
-              className="w-full p-3 sm:p-4 h-auto text-left border-[hsl(var(--regulate-primary)_/_0.3)] hover:bg-[hsl(var(--regulate-primary)_/_0.1)]"
-            >
-              <div className="flex items-start gap-3">
-                <div className="text-xl shrink-0">⏱️</div>
-                <div className="min-w-0">
-                  <h5 className="font-medium text-[hsl(var(--regulate-foreground))] mb-1">
-                    {selectedMood === 'angry' ? '5-4-3-2-1 Grounding' : 'Quick Practices'}
-                  </h5>
-                  <p className="text-sm text-muted-foreground">
-                    {selectedMood === 'angry' 
-                      ? 'Ground yourself using your senses to find calm'
-                      : 'Guided mental exercises and grounding techniques (2-5 minutes)'
-                    }
-                  </p>
-                </div>
-              </div>
-            </Button>
+                {/* Self-Worth Exercise for non-angry moods */}
+                <Button
+                  onClick={() => handleRegulationChoice('practices')}
+                  variant="outline"
+                  className="w-full p-3 sm:p-4 h-auto text-left border-[hsl(var(--regulate-primary)_/_0.3)] hover:bg-[hsl(var(--regulate-primary)_/_0.1)]"
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="text-xl shrink-0">💖</div>
+                    <div className="min-w-0">
+                      <h5 className="font-medium text-[hsl(var(--regulate-foreground))] mb-1">Self-Worth Exercise</h5>
+                      <p className="text-sm text-muted-foreground">
+                        Guided exercises to strengthen your sense of self-worth
+                      </p>
+                    </div>
+                  </div>
+                </Button>
+              </>
+            )}
           </div>
 
           <Button 
