@@ -47,6 +47,7 @@ export type Database = {
           expires_at: string | null
           id: string
           keep_recording: boolean | null
+          notification_sent: boolean | null
           perspective_shift: string | null
           session_id: string | null
           updated_at: string
@@ -62,6 +63,7 @@ export type Database = {
           expires_at?: string | null
           id?: string
           keep_recording?: boolean | null
+          notification_sent?: boolean | null
           perspective_shift?: string | null
           session_id?: string | null
           updated_at?: string
@@ -77,6 +79,7 @@ export type Database = {
           expires_at?: string | null
           id?: string
           keep_recording?: boolean | null
+          notification_sent?: boolean | null
           perspective_shift?: string | null
           session_id?: string | null
           updated_at?: string
@@ -90,7 +93,7 @@ export type Database = {
         Row: {
           completed_at: string | null
           created_at: string
-          expires_at: string
+          expires_at: string | null
           hear_responses: string[] | null
           id: string
           see_responses: string[] | null
@@ -105,7 +108,7 @@ export type Database = {
         Insert: {
           completed_at?: string | null
           created_at?: string
-          expires_at?: string
+          expires_at?: string | null
           hear_responses?: string[] | null
           id?: string
           see_responses?: string[] | null
@@ -120,7 +123,7 @@ export type Database = {
         Update: {
           completed_at?: string | null
           created_at?: string
-          expires_at?: string
+          expires_at?: string | null
           hear_responses?: string[] | null
           id?: string
           see_responses?: string[] | null
@@ -254,6 +257,7 @@ export type Database = {
           grounding_session_id: string | null
           id: string
           keep_recording: boolean | null
+          notification_sent: boolean | null
           step_type: string
           user_id: string
         }
@@ -265,6 +269,7 @@ export type Database = {
           grounding_session_id?: string | null
           id?: string
           keep_recording?: boolean | null
+          notification_sent?: boolean | null
           step_type: string
           user_id: string
         }
@@ -276,6 +281,7 @@ export type Database = {
           grounding_session_id?: string | null
           id?: string
           keep_recording?: boolean | null
+          notification_sent?: boolean | null
           step_type?: string
           user_id?: string
         }
@@ -289,6 +295,7 @@ export type Database = {
           file_path: string
           id: string
           keep_recording: boolean | null
+          notification_sent: boolean | null
           practice_type: string | null
           user_id: string | null
         }
@@ -299,6 +306,7 @@ export type Database = {
           file_path: string
           id?: string
           keep_recording?: boolean | null
+          notification_sent?: boolean | null
           practice_type?: string | null
           user_id?: string | null
         }
@@ -309,6 +317,7 @@ export type Database = {
           file_path?: string
           id?: string
           keep_recording?: boolean | null
+          notification_sent?: boolean | null
           practice_type?: string | null
           user_id?: string | null
         }
