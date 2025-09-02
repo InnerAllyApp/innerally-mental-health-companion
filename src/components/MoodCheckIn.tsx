@@ -67,7 +67,11 @@ const pathways: Pathway[] = [
 const crisisMoods = ['crisis'];
 const concerningMoods = ['sad', 'overwhelmed', 'anxious', 'guilt', 'shame'];
 
-export const MoodCheckIn = () => {
+interface MoodCheckInProps {
+  isFrequentUser?: boolean;
+}
+
+export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
   const [selectedPathway, setSelectedPathway] = useState<'nurture' | 'regulate' | null>(null);
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -366,10 +370,13 @@ export const MoodCheckIn = () => {
         <div className="space-y-6">
           <div className="text-center space-y-2">
             <h3 className="text-xl font-semibold text-foreground">
-              How are you feeling right now?
+              {isFrequentUser ? "How has your energy shifted?" : "How are you feeling right now?"}
             </h3>
             <p className="text-sm text-muted-foreground">
-              Choose the path that best describes your emotional needs today
+              {isFrequentUser 
+                ? "Let's check in with any changes since your last visit" 
+                : "Choose the path that best describes your emotional needs today"
+              }
             </p>
           </div>
 

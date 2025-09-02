@@ -36,19 +36,12 @@ export const HeroSection = () => {
           and becoming the confident, secure person you're meant to be.
         </p>
 
-        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+        <div className="flex justify-center">
           <Button 
             size="lg" 
             className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-3 text-lg shadow-[var(--shadow-gentle)] hover:shadow-[var(--shadow-warm)] transition-all"
           >
             Begin Your Journey
-          </Button>
-          <Button 
-            size="lg" 
-            variant="outline"
-            className="border-accent/50 text-accent hover:bg-accent/10 px-8 py-3 text-lg"
-          >
-            Take Daily Check-in
           </Button>
         </div>
 

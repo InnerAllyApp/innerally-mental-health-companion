@@ -3,15 +3,57 @@ import { AffirmationCard } from '@/components/AffirmationCard';
 import { MoodCheckIn } from '@/components/MoodCheckIn';
 import { VisionBoard } from '@/components/VisionBoard';
 import { AuthButton } from '@/components/AuthButton';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Link } from 'react-router-dom';
-import { useLocation } from 'react-router-dom';
+import { BeginJourneyDialog } from '@/components/BeginJourneyDialog';
+import { Link, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { useUserSession } from '@/hooks/useUserSession';
+import { useUserSession, ensureUserSessionOnLogin } from '@/hooks/useUserSession';
 
 const Index = () => {
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+  const [showBeginJourney, setShowBeginJourney] = useState(false);
+  const { sessionRow, isWithin24Hours, updateLastMoodCheckIn } = useUserSession(user);
+
+  useEffect(() => {
+    const checkAuthAndSession = async () => {
+      if (!loading && user) {
+        // User is authenticated, check session
+        const shouldPrompt = await ensureUserSessionOnLogin(user.id);
+        if (shouldPrompt) {
+          setShowBeginJourney(true);
+        }
+      } else if (!loading && !user) {
+        // User is not authenticated, redirect to auth
+        navigate('/auth');
+      }
+    };
+
+    checkAuthAndSession();
+  }, [user, loading, navigate]);
+
+  const handleJourneyComplete = () => {
+    updateLastMoodCheckIn();
+    setShowBeginJourney(false);
+  };
+
+  // Show loading while checking auth
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-background via-primary/5 to-accent/10 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Don't render main content if user is not authenticated
+  if (!user) {
+    return null;
+  }
+
   return (
     <div 
       className="min-h-screen bg-gradient-to-br from-background via-primary/5 to-accent/10"
@@ -47,8 +89,14 @@ const Index = () => {
             affirmation="I'm rewiring my brain with every conscious choice I make"
             futureYou="You're becoming someone who trusts their intuition and acts with confidence."
           />
-          <MoodCheckIn />
+          <MoodCheckIn isFrequentUser={isWithin24Hours} />
         </div>
+        
+        <BeginJourneyDialog 
+          open={showBeginJourney}
+          onOpenChange={setShowBeginJourney}
+          onComplete={handleJourneyComplete}
+        />
 
         {/* Growth & Practice Row */}
         <div className="grid lg:grid-cols-1 gap-8">
