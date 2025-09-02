@@ -69,63 +69,6 @@ export const AffirmationCard = ({ affirmation, futureYou }: AffirmationCardProps
           </p>
         </div>
 
-        {/* Action Prompt */}
-        {!intentionSaved && !showIntentionInput && (
-          <div className="text-center">
-            <p className="text-sm text-muted-foreground mb-3">
-              What's one small way you'll honor this today?
-            </p>
-            <Button 
-              onClick={() => setShowIntentionInput(true)}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground px-6"
-            >
-              Set Intention
-            </Button>
-          </div>
-        )}
-
-        {/* Intention Input */}
-        {showIntentionInput && !intentionSaved && (
-          <div className="text-center">
-            <div className="space-y-3">
-              <Textarea
-                value={intention}
-                onChange={(e) => setIntention(e.target.value)}
-                placeholder="Write your intention for today..."
-                className="min-h-[80px]"
-              />
-              <div className="flex flex-col sm:flex-row gap-2 justify-center">
-                <Button 
-                  onClick={() => {
-                    console.log('Intention set:', intention);
-                    setShowIntentionInput(false);
-                    setIntentionSaved(true);
-                  }}
-                  className="bg-primary hover:bg-primary/90 text-primary-foreground px-6"
-                  disabled={!intention.trim()}
-                >
-                  Save Intention
-                </Button>
-                <Button 
-                  variant="outline"
-                  onClick={() => setShowIntentionInput(false)}
-                  className="px-4"
-                >
-                  Cancel
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Intention Saved Confirmation */}
-        {intentionSaved && (
-          <div className="text-center p-4 bg-success/10 border border-success/20 rounded-lg">
-            <p className="text-sm text-success font-medium">
-              ✨ Your intention has been set for today
-            </p>
-          </div>
-        )}
       </div>
     </Card>
   );

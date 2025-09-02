@@ -40,7 +40,7 @@ export const useUserSession = (user: User | null) => {
     fetchSession();
   }, [fetchSession]);
 
-  const isWithin24Hours = !!sessionRow && (Date.now() - new Date(sessionRow.last_login).getTime()) < HOURS_24;
+  const isWithin24Hours = !!sessionRow && sessionRow.last_mood_checkin && (Date.now() - new Date(sessionRow.last_mood_checkin).getTime()) < HOURS_24;
 
   const updateLastMoodCheckIn = useCallback(async () => {
     if (!user) return;

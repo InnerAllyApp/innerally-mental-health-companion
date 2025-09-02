@@ -23,65 +23,20 @@ interface Practice {
 
 const practices: Practice[] = [
   {
-    id: '1',
-    title: '5-4-3-2-1 Grounding',
-    description: 'Notice 5 things you see, 4 you hear, 3 you touch, 2 you smell, 1 you taste',
-    duration: '2 min',
-    category: 'grounding',
-    icon: <Brain className="h-4 w-4" />,
-    allowVoiceMemo: true,
-    allowTextInput: true,
-    content: [
-      "Take a deep breath and look around you.",
-      "Name 5 things you can SEE around you right now.",
-      "Name 4 things you can HEAR at this moment.",
-      "Name 3 things you can TOUCH or feel.",
-      "Name 2 things you can SMELL.",
-      "Name 1 thing you can TASTE.",
-      "Take another deep breath. You are here, you are present, you are safe."
-    ]
-  },
-  {
     id: '2',
-    title: 'Self-Worth Affirmations',
-    description: 'Powerful reminders of your inherent value and strength',
+    title: 'Self-Worth Boost',
+    description: 'Three quick reminders of your inherent worth and recent accomplishments',
     duration: '3 min',
     category: 'self-worth',
     icon: <Heart className="h-4 w-4" />,
+    allowTextInput: true,
     content: [
-      "I am worthy of love and respect exactly as I am.",
-      "My feelings are valid and deserve to be heard.",
-      "I have survived 100% of my difficult days so far.",
-      "I am learning and growing with each experience.",
-      "My presence makes a difference in this world.",
-      "I choose to be kind to myself today.",
-      "I am enough, just as I am right now.",
-      "I deserve peace, joy, and happiness.",
-      "My voice matters and my story is important.",
-      "I am resilient and capable of handling challenges.",
-      "I celebrate my progress, no matter how small.",
-      "I trust myself to make good decisions.",
-      "I am deserving of good things in my life.",
-      "I forgive myself for past mistakes and choose growth.",
-      "I am a work in progress, and that's perfectly okay."
-    ]
-  },
-  {
-    id: '3',
-    title: 'Inner Critic Reframe',
-    description: 'Transform harsh self-talk into supportive guidance',
-    duration: '3 min',
-    category: 'reframe',
-    icon: <Shield className="h-4 w-4" />,
-    content: [
-      "Notice the critical voice in your head right now.",
-      "What is it saying to you?",
-      "Now imagine your best friend was facing this same situation.",
-      "What would you say to support and encourage them?",
-      "Speak to yourself with that same kindness.",
-      "Replace 'I should' with 'I could' or 'I choose to'.",
-      "Replace 'I'm stupid' with 'I'm learning'.",
-      "Your inner critic thinks it's protecting you, but you can choose a gentler way."
+      "You are worthy of love and respect exactly as you are.",
+      "Your feelings are valid and deserve to be heard.", 
+      "You have survived 100% of your difficult days so far.",
+      "What are some accomplishments you're proud of recently? Write them down.",
+      "Take a moment to really acknowledge your growth and progress.",
+      "You are doing better than you think you are."
     ]
   }
 ];

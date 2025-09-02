@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      grounding_sessions: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          expires_at: string
+          hear_responses: string[] | null
+          id: string
+          see_responses: string[] | null
+          session_notes: string | null
+          smell_responses: string[] | null
+          strongest_sensation: string | null
+          taste_responses: string[] | null
+          touch_responses: string[] | null
+          touch_sensations: Json | null
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          hear_responses?: string[] | null
+          id?: string
+          see_responses?: string[] | null
+          session_notes?: string | null
+          smell_responses?: string[] | null
+          strongest_sensation?: string | null
+          taste_responses?: string[] | null
+          touch_responses?: string[] | null
+          touch_sensations?: Json | null
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          hear_responses?: string[] | null
+          id?: string
+          see_responses?: string[] | null
+          session_notes?: string | null
+          smell_responses?: string[] | null
+          strongest_sensation?: string | null
+          taste_responses?: string[] | null
+          touch_responses?: string[] | null
+          touch_sensations?: Json | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       intentions: {
         Row: {
           content: string
@@ -196,6 +244,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cleanup_expired_grounding_sessions: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       cleanup_expired_voice_memos: {
         Args: Record<PropertyKey, never>
         Returns: undefined

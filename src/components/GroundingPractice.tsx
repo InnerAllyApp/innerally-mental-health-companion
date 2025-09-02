@@ -1,0 +1,516 @@
+import { useState, useRef, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { Brain, Mic, MicOff, PenTool, Hand, Heart, Zap } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
+
+interface TouchSensation {
+  [key: string]: string;
+  area: 'chest' | 'stomach' | 'shoulders';
+  heavyLight: 'heavy' | 'light' | '';
+  tightLoose: 'tight' | 'loose' | '';
+  hotCool: 'hot' | 'cool' | '';
+  numbNeutral: 'numb' | 'neutral' | '';
+}
+
+const TOUCH_AREAS = [
+  { key: 'chest', label: 'Chest', icon: <Heart className="h-4 w-4" /> },
+  { key: 'stomach', label: 'Stomach', icon: <Zap className="h-4 w-4" /> },
+  { key: 'shoulders', label: 'Shoulders', icon: <Hand className="h-4 w-4" /> }
+] as const;
+
+const SENSATION_OPTIONS = [
+  { key: 'heavyLight', options: ['heavy', 'light'] },
+  { key: 'tightLoose', options: ['tight', 'loose'] },
+  { key: 'hotCool', options: ['hot', 'cool'] },
+  { key: 'numbNeutral', options: ['numb', 'neutral'] }
+] as const;
+
+export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) => {
+  const [currentStep, setCurrentStep] = useState(0);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [isRecording, setIsRecording] = useState(false);
+  const [hasRecording, setHasRecording] = useState(false);
+  
+  // Step responses
+  const [seeResponses, setSeeResponses] = useState<string[]>([]);
+  const [hearResponses, setHearResponses] = useState<string[]>([]);
+  const [touchResponses, setTouchResponses] = useState<string[]>([]);
+  const [smellResponses, setSmellResponses] = useState<string[]>([]);
+  const [tasteResponses, setTasteResponses] = useState<string[]>([]);
+  
+  // Touch sensations
+  const [touchSensations, setTouchSensations] = useState<TouchSensation[]>([]);
+  const [strongestSensation, setStrongestSensation] = useState('');
+  
+  // Current input
+  const [currentInput, setCurrentInput] = useState('');
+  const [currentSensation, setCurrentSensation] = useState<TouchSensation>({
+    area: 'chest',
+    heavyLight: '',
+    tightLoose: '',
+    hotCool: '',
+    numbNeutral: ''
+  });
+
+  const mediaRecorder = useRef<MediaRecorder | null>(null);
+  const audioChunks = useRef<Blob[]>([]);
+  const { toast } = useToast();
+  const { user } = useAuth();
+
+  const steps = [
+    { 
+      title: "Begin Grounding", 
+      content: "Take a deep breath and look around you. We'll go through your 5 senses to bring you into the present moment.",
+      icon: <Brain className="h-5 w-5" />
+    },
+    { 
+      title: "5 Things You See", 
+      content: "Look around and name 5 things you can see right now. Take your time and really notice them.",
+      icon: <div className="text-lg">👁️</div>,
+      responseType: 'see'
+    },
+    { 
+      title: "4 Things You Hear", 
+      content: "Listen carefully and name 4 sounds you can hear at this moment.",
+      icon: <div className="text-lg">👂</div>,
+      responseType: 'hear'
+    },
+    { 
+      title: "3 Things You Touch", 
+      content: "Focus on 3 different areas: your chest, stomach, or shoulders. Touch each area and notice the sensations.",
+      icon: <Hand className="h-5 w-5" />,
+      responseType: 'touch',
+      hasSensations: true
+    },
+    { 
+      title: "Touch Sensations", 
+      content: "For each area you touched, notice: Is it heavy or light? Tight or loose? Hot or cool? Numb or neutral?",
+      icon: <Zap className="h-5 w-5" />,
+      isSensationStep: true
+    },
+    { 
+      title: "Strongest Sensation", 
+      content: "Choose the strongest sensation you felt and place your hand there. Take a deep breath into that area.",
+      icon: <Heart className="h-5 w-5" />,
+      isStrongestSensation: true
+    },
+    { 
+      title: "2 Things You Smell", 
+      content: "Take a moment to notice 2 different smells around you.",
+      icon: <div className="text-lg">👃</div>,
+      responseType: 'smell'
+    },
+    { 
+      title: "1 Thing You Taste", 
+      content: "Notice what you can taste right now, or take a sip of water and describe the taste.",
+      icon: <div className="text-lg">👅</div>,
+      responseType: 'taste'
+    },
+    { 
+      title: "Complete", 
+      content: "Take another deep breath. You are here, you are present, you are safe. Well done.",
+      icon: <div className="text-lg">✨</div>
+    }
+  ];
+
+  // Initialize session on mount
+  useEffect(() => {
+    initializeSession();
+  }, []);
+
+  const initializeSession = async () => {
+    if (!user) return;
+    
+    try {
+      const { data, error } = await supabase
+        .from('grounding_sessions')
+        .insert({ user_id: user.id })
+        .select()
+        .single();
+
+      if (error) throw error;
+      setSessionId(data.id);
+    } catch (error) {
+      console.error('Error initializing session:', error);
+      toast({
+        title: "Error",
+        description: "Failed to start grounding session.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const addResponse = async () => {
+    if (!currentInput.trim() || !sessionId) return;
+
+    const step = steps[currentStep];
+    const newResponse = currentInput.trim();
+
+    try {
+      let updateData: any = {};
+      
+      switch (step.responseType) {
+        case 'see':
+          const newSeeResponses = [...seeResponses, newResponse];
+          setSeeResponses(newSeeResponses);
+          updateData.see_responses = newSeeResponses;
+          break;
+        case 'hear':
+          const newHearResponses = [...hearResponses, newResponse];
+          setHearResponses(newHearResponses);
+          updateData.hear_responses = newHearResponses;
+          break;
+        case 'touch':
+          const newTouchResponses = [...touchResponses, newResponse];
+          setTouchResponses(newTouchResponses);
+          updateData.touch_responses = newTouchResponses;
+          break;
+        case 'smell':
+          const newSmellResponses = [...smellResponses, newResponse];
+          setSmellResponses(newSmellResponses);
+          updateData.smell_responses = newSmellResponses;
+          break;
+        case 'taste':
+          const newTasteResponses = [...tasteResponses, newResponse];
+          setTasteResponses(newTasteResponses);
+          updateData.taste_responses = newTasteResponses;
+          break;
+      }
+
+      await supabase
+        .from('grounding_sessions')
+        .update(updateData)
+        .eq('id', sessionId);
+
+      setCurrentInput('');
+    } catch (error) {
+      console.error('Error saving response:', error);
+    }
+  };
+
+  const addSensation = async () => {
+    if (!sessionId) return;
+
+    const newSensation = { ...currentSensation };
+    const newSensations = [...touchSensations, newSensation];
+    setTouchSensations(newSensations);
+
+    try {
+      await supabase
+        .from('grounding_sessions')
+        .update({ touch_sensations: newSensations })
+        .eq('id', sessionId);
+
+      setCurrentSensation({
+        area: 'chest',
+        heavyLight: '',
+        tightLoose: '',
+        hotCool: '',
+        numbNeutral: ''
+      });
+    } catch (error) {
+      console.error('Error saving sensation:', error);
+    }
+  };
+
+  const saveStrongestSensation = async () => {
+    if (!strongestSensation || !sessionId) return;
+
+    try {
+      await supabase
+        .from('grounding_sessions')
+        .update({ strongest_sensation: strongestSensation })
+        .eq('id', sessionId);
+    } catch (error) {
+      console.error('Error saving strongest sensation:', error);
+    }
+  };
+
+  const nextStep = () => {
+    const step = steps[currentStep];
+    
+    // Save data before moving to next step
+    if (step.isStrongestSensation) {
+      saveStrongestSensation();
+    }
+    
+    if (currentStep < steps.length - 1) {
+      setCurrentStep(currentStep + 1);
+    } else {
+      completeSession();
+    }
+  };
+
+  const completeSession = async () => {
+    if (!sessionId) return;
+
+    try {
+      await supabase
+        .from('grounding_sessions')
+        .update({ completed_at: new Date().toISOString() })
+        .eq('id', sessionId);
+
+      onComplete?.();
+    } catch (error) {
+      console.error('Error completing session:', error);
+    }
+  };
+
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder.current = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+      audioChunks.current = [];
+
+      mediaRecorder.current.ondataavailable = (event) => {
+        audioChunks.current.push(event.data);
+      };
+
+      mediaRecorder.current.onstop = () => {
+        setHasRecording(true);
+        stream.getTracks().forEach(track => track.stop());
+      };
+
+      mediaRecorder.current.start();
+      setIsRecording(true);
+    } catch (error) {
+      console.error('Error starting recording:', error);
+      toast({
+        title: "Recording Error",
+        description: "Unable to access microphone.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorder.current && isRecording) {
+      mediaRecorder.current.stop();
+      setIsRecording(false);
+    }
+  };
+
+  const currentStepData = steps[currentStep];
+  const canProceedFromResponseStep = () => {
+    const step = steps[currentStep];
+    if (!step.responseType) return true;
+    
+    switch (step.responseType) {
+      case 'see': return seeResponses.length >= 5;
+      case 'hear': return hearResponses.length >= 4;
+      case 'touch': return touchResponses.length >= 3;
+      case 'smell': return smellResponses.length >= 2;
+      case 'taste': return tasteResponses.length >= 1;
+      default: return true;
+    }
+  };
+
+  const canProceedFromSensationStep = () => {
+    return touchSensations.length >= 3;
+  };
+
+  const canProceedFromStrongest = () => {
+    return strongestSensation.length > 0;
+  };
+
+  const canProceed = () => {
+    if (currentStepData.isSensationStep) return canProceedFromSensationStep();
+    if (currentStepData.isStrongestSensation) return canProceedFromStrongest();
+    if (currentStepData.responseType) return canProceedFromResponseStep();
+    return true;
+  };
+
+  return (
+    <Card className="p-6 bg-gradient-to-br from-primary/5 to-accent/5 border-primary/20 shadow-[var(--shadow-gentle)]">
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="text-center space-y-2">
+          <div className="flex items-center justify-center gap-2 mb-2">
+            {currentStepData.icon}
+            <h3 className="text-xl font-semibold text-foreground">
+              5-4-3-2-1 Grounding
+            </h3>
+          </div>
+          <Badge className="bg-primary/10 text-primary border-primary/30">
+            Step {currentStep + 1} of {steps.length}
+          </Badge>
+          <h4 className="text-lg font-medium text-foreground">
+            {currentStepData.title}
+          </h4>
+        </div>
+
+        {/* Content */}
+        <div className="bg-card/50 p-6 rounded-lg border border-border/30">
+          <p className="text-lg text-center text-foreground leading-relaxed">
+            {currentStepData.content}
+          </p>
+        </div>
+
+        {/* Response Collection */}
+        {currentStepData.responseType && (
+          <div className="bg-muted/20 p-4 rounded-lg border border-muted/40 space-y-4">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-foreground">
+                Your Responses ({
+                  currentStepData.responseType === 'see' ? seeResponses.length :
+                  currentStepData.responseType === 'hear' ? hearResponses.length :
+                  currentStepData.responseType === 'touch' ? touchResponses.length :
+                  currentStepData.responseType === 'smell' ? smellResponses.length :
+                  tasteResponses.length
+                } / {
+                  currentStepData.responseType === 'see' ? 5 :
+                  currentStepData.responseType === 'hear' ? 4 :
+                  currentStepData.responseType === 'touch' ? 3 :
+                  currentStepData.responseType === 'smell' ? 2 : 1
+                })
+              </p>
+            </div>
+            
+            <div className="space-y-2">
+              <Textarea
+                value={currentInput}
+                onChange={(e) => setCurrentInput(e.target.value)}
+                placeholder={`Describe what you ${currentStepData.responseType}...`}
+                className="min-h-[80px] resize-none"
+              />
+              <Button
+                onClick={addResponse}
+                size="sm"
+                variant="outline"
+                disabled={!currentInput.trim()}
+                className="w-full"
+              >
+                <PenTool className="h-4 w-4 mr-2" />
+                Add Response
+              </Button>
+            </div>
+
+            {/* Voice Recording */}
+            <div className="pt-3 border-t border-border/30">
+              <p className="text-xs text-muted-foreground mb-2">
+                Or record a voice memo
+              </p>
+              <Button
+                onClick={isRecording ? stopRecording : startRecording}
+                variant={isRecording ? "destructive" : "outline"}
+                size="sm"
+                className="w-full"
+              >
+                {isRecording ? (
+                  <>
+                    <MicOff className="h-4 w-4 mr-2" />
+                    Stop Recording
+                  </>
+                ) : (
+                  <>
+                    <Mic className="h-4 w-4 mr-2" />
+                    Record Response
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Touch Sensations Step */}
+        {currentStepData.isSensationStep && (
+          <div className="bg-muted/20 p-4 rounded-lg border border-muted/40 space-y-4">
+            <p className="text-sm font-medium text-foreground">
+              Record Sensations ({touchSensations.length} / 3)
+            </p>
+            
+            <div className="space-y-3">
+              <div>
+                <label className="text-sm font-medium mb-2 block">Touch Area:</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {TOUCH_AREAS.map((area) => (
+                    <Button
+                      key={area.key}
+                      onClick={() => setCurrentSensation(prev => ({ ...prev, area: area.key as any }))}
+                      variant={currentSensation.area === area.key ? "default" : "outline"}
+                      size="sm"
+                      className="flex items-center gap-1"
+                    >
+                      {area.icon}
+                      {area.label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              {SENSATION_OPTIONS.map((option) => (
+                <div key={option.key}>
+                  <label className="text-sm font-medium mb-2 block capitalize">
+                    {option.key.replace(/([A-Z])/g, ' $1').toLowerCase()}:
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {option.options.map((opt) => (
+                      <Button
+                        key={opt}
+                        onClick={() => setCurrentSensation(prev => ({ ...prev, [option.key]: opt }))}
+                        variant={currentSensation[option.key as keyof TouchSensation] === opt ? "default" : "outline"}
+                        size="sm"
+                        className="capitalize"
+                      >
+                        {opt}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+
+              <Button
+                onClick={addSensation}
+                disabled={!currentSensation.heavyLight || !currentSensation.tightLoose || !currentSensation.hotCool || !currentSensation.numbNeutral}
+                className="w-full"
+              >
+                Add Sensation
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Strongest Sensation Step */}
+        {currentStepData.isStrongestSensation && (
+          <div className="bg-muted/20 p-4 rounded-lg border border-muted/40 space-y-4">
+            <p className="text-sm font-medium text-foreground">
+              Choose Your Strongest Sensation:
+            </p>
+            <Textarea
+              value={strongestSensation}
+              onChange={(e) => setStrongestSensation(e.target.value)}
+              placeholder="Describe the strongest sensation you felt and where it was located..."
+              className="min-h-[80px] resize-none"
+            />
+          </div>
+        )}
+
+        {/* Navigation */}
+        <div className="flex gap-2">
+          {currentStep > 0 && (
+            <Button
+              variant="outline"
+              onClick={() => setCurrentStep(currentStep - 1)}
+              className="flex-1"
+            >
+              Back
+            </Button>
+          )}
+          <Button
+            onClick={nextStep}
+            disabled={!canProceed()}
+            className="flex-1"
+          >
+            {currentStep === steps.length - 1 ? 'Complete' : 'Next'}
+          </Button>
+        </div>
+      </div>
+    </Card>
+  );
+};
