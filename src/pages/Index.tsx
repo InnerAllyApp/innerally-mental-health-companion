@@ -3,41 +3,24 @@ import { AffirmationCard } from '@/components/AffirmationCard';
 import { MoodCheckIn } from '@/components/MoodCheckIn';
 import { VisionBoard } from '@/components/VisionBoard';
 import { AuthButton } from '@/components/AuthButton';
-import { BeginJourneyDialog } from '@/components/BeginJourneyDialog';
 import { Link, useNavigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { useUserSession, ensureUserSessionOnLogin } from '@/hooks/useUserSession';
+import { useUserSession } from '@/hooks/useUserSession';
 import { useIntentions } from '@/hooks/useIntentions';
 
 const Index = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
-  const [showBeginJourney, setShowBeginJourney] = useState(false);
-  const { sessionRow, isWithin24Hours, updateLastMoodCheckIn } = useUserSession(user);
-  const { latestIntention, canCreateNewIntention, createIntention } = useIntentions(user);
+  const { sessionRow, isWithin24Hours } = useUserSession(user);
+  const { latestIntention } = useIntentions(user);
 
   useEffect(() => {
-    const checkAuthAndSession = async () => {
-      if (!loading && user) {
-        // User is authenticated, check session
-        const shouldPrompt = await ensureUserSessionOnLogin(user.id);
-        if (shouldPrompt) {
-          setShowBeginJourney(true);
-        }
-      } else if (!loading && !user) {
-        // User is not authenticated, redirect to auth
-        navigate('/auth');
-      }
-    };
-
-    checkAuthAndSession();
+    if (!loading && !user) {
+      // User is not authenticated, redirect to auth
+      navigate('/auth');
+    }
   }, [user, loading, navigate]);
-
-  const handleJourneyComplete = () => {
-    updateLastMoodCheckIn();
-    setShowBeginJourney(false);
-  };
 
   // Show loading while checking auth
   if (loading) {
@@ -93,16 +76,6 @@ const Index = () => {
           />
           <MoodCheckIn isFrequentUser={isWithin24Hours} />
         </div>
-        
-        <BeginJourneyDialog 
-          open={showBeginJourney}
-          onOpenChange={setShowBeginJourney}
-          onComplete={handleJourneyComplete}
-          shouldAskIntention={canCreateNewIntention}
-          onIntentionSaved={async (content: string) => {
-            await createIntention(content);
-          }}
-        />
 
         {/* Growth & Practice Row */}
         <div className="grid lg:grid-cols-1 gap-8">
