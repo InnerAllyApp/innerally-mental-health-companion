@@ -26,7 +26,7 @@ export const Privacy = () => {
                 <Clock className="h-4 w-4 mt-0.5 text-primary" />
                 <p>
                   <strong>Voice recordings auto-delete after 5 minutes</strong> - 
-                  No audio data is stored permanently on our servers
+                  No audio data is stored permanently on our servers unless the user (you) decide to select to keep for your record. We will only keep all written and recorded responses up to 1 year.
                 </p>
               </div>
               
@@ -34,7 +34,7 @@ export const Privacy = () => {
                 <Shield className="h-4 w-4 mt-0.5 text-primary" />
                 <p>
                   <strong>No personal data stored permanently</strong> - 
-                  Your mood check-ins and preferences are kept locally on your device only
+                  Your mood check-ins and preferences are kept locally on your device only.
                 </p>
               </div>
               
@@ -42,7 +42,7 @@ export const Privacy = () => {
                 <ExternalLink className="h-4 w-4 mt-0.5 text-primary" />
                 <p>
                   <strong>MyNoise links open in new tabs</strong> - 
-                  Your interaction data stays with MyNoise.net, we don't track your usage there
+                  Your interaction data stays with MyNoise.net, we don't track your usage there.
                 </p>
               </div>
             </div>
@@ -61,7 +61,7 @@ export const Privacy = () => {
               <p>
                 <strong>Crisis resources provided but not logged</strong> - 
                 When you indicate you're in crisis, we show support resources immediately 
-                without storing this information
+                without storing this information.
               </p>
               
               <div className="bg-muted/30 p-3 rounded-lg space-y-2">
@@ -87,7 +87,7 @@ export const Privacy = () => {
               <div className="text-2xl">🔒</div>
               <h3 className="font-medium text-foreground">Local Storage Only</h3>
               <p className="text-muted-foreground">
-                Your mood data and preferences are stored only on your device
+                Your mood data and preferences are stored only on your device.
               </p>
             </div>
             
@@ -95,7 +95,7 @@ export const Privacy = () => {
               <div className="text-2xl">⚡</div>
               <h3 className="font-medium text-foreground">Immediate Crisis Support</h3>
               <p className="text-muted-foreground">
-                Crisis resources appear instantly without any data collection
+                Crisis resources appear instantly without any data collection.
               </p>
             </div>
             
@@ -103,7 +103,7 @@ export const Privacy = () => {
               <div className="text-2xl">🌊</div>
               <h3 className="font-medium text-foreground">External Partners</h3>
               <p className="text-muted-foreground">
-                Soundscape links redirect safely to MyNoise.net's own privacy policy
+                Soundscape links redirect safely to MyNoise.net's own privacy policy.
               </p>
             </div>
           </div>
@@ -139,7 +139,7 @@ export const Privacy = () => {
       {/* Back Button */}
       <div className="text-center">
         <Button 
-          onClick={() => window.history.back()}
+          onClick={() => window.location.href = '/'}
           variant="outline"
           className="px-8"
         >

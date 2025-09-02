@@ -45,8 +45,8 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
   
   // Step responses
   const [seeResponses, setSeeResponses] = useState<string[]>([]);
-  const [hearResponses, setHearResponses] = useState<string[]>([]);
   const [touchResponses, setTouchResponses] = useState<string[]>([]);
+  const [touchAreaResponses, setTouchAreaResponses] = useState<string[]>([]);
   const [smellResponses, setSmellResponses] = useState<string[]>([]);
   const [tasteResponses, setTasteResponses] = useState<string[]>([]);
   
@@ -82,16 +82,16 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
       responseType: 'see'
     },
     { 
-      title: "4 Things You Hear", 
-      content: "Listen carefully and name 4 sounds you can hear at this moment.",
-      icon: <div className="text-lg">👂</div>,
-      responseType: 'hear'
+      title: "4 Things You Feel", 
+      content: "Touch 4 different objects around you and describe how they feel. Notice their texture, temperature, and weight.",
+      icon: <Hand className="h-5 w-5" />,
+      responseType: 'touch'
     },
     { 
       title: "3 Things You Touch", 
-      content: "Focus on one area: your chest, stomach, or shoulders. Touch the area that you feel the tightness in and breathe into the sensations.",
+      content: "Focus on 3 different areas: your chest, stomach, or shoulders. Touch the area that you feel the tightness in and breathe into the sensations.",
       icon: <Hand className="h-5 w-5" />,
-      responseType: 'touch',
+      responseType: 'touch_areas',
       hasSensations: true
     },
     { 
@@ -186,15 +186,15 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
           setSeeResponses(newSeeResponses);
           updateData.see_responses = newSeeResponses;
           break;
-        case 'hear':
-          const newHearResponses = [...hearResponses, newResponse];
-          setHearResponses(newHearResponses);
-          updateData.hear_responses = newHearResponses;
-          break;
         case 'touch':
           const newTouchResponses = [...touchResponses, newResponse];
           setTouchResponses(newTouchResponses);
           updateData.touch_responses = newTouchResponses;
+          break;
+        case 'touch_areas':
+          const newTouchAreaResponses = [...touchAreaResponses, newResponse];
+          setTouchAreaResponses(newTouchAreaResponses);
+          updateData.touch_responses = newTouchAreaResponses;
           break;
         case 'smell':
           const newSmellResponses = [...smellResponses, newResponse];
@@ -460,8 +460,8 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
     
     switch (step.responseType) {
       case 'see': return seeResponses.length >= 5;
-      case 'hear': return hearResponses.length >= 4;
-      case 'touch': return touchResponses.length >= 1;
+      case 'touch': return touchResponses.length >= 4;
+      case 'touch_areas': return touchAreaResponses.length >= 1;
       case 'smell': return smellResponses.length >= 2;
       case 'taste': return tasteResponses.length >= 1;
       default: return true;
@@ -516,14 +516,14 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
               <p className="text-sm font-medium text-foreground">
                 Your Responses ({
                   currentStepData.responseType === 'see' ? seeResponses.length :
-                  currentStepData.responseType === 'hear' ? hearResponses.length :
                   currentStepData.responseType === 'touch' ? touchResponses.length :
+                  currentStepData.responseType === 'touch_areas' ? touchAreaResponses.length :
                   currentStepData.responseType === 'smell' ? smellResponses.length :
                   tasteResponses.length
                 } / {
                   currentStepData.responseType === 'see' ? 5 :
-                  currentStepData.responseType === 'hear' ? 4 :
-                  currentStepData.responseType === 'touch' ? 3 :
+                  currentStepData.responseType === 'touch' ? 4 :
+                  currentStepData.responseType === 'touch_areas' ? 1 :
                   currentStepData.responseType === 'smell' ? 2 : 1
                 })
               </p>
