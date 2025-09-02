@@ -112,11 +112,14 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
 
   const handleRegulationChoice = (type: 'audio' | 'practices', musicType?: 'binaural' | 'soundscape') => {
     console.log('🎯 Regulation choice made:', { type, musicType, selectedMood });
+    console.log('🔍 Current state before update:', { selectedRegulation, isSubmitted, showRegulationChoice });
     setSelectedRegulation(type);
     if (musicType) {
       setAudioType(musicType);
+      console.log('🎵 Audio type set to:', musicType);
     }
     setIsSubmitted(true);
+    console.log('✅ State should be updated - isSubmitted: true, selectedRegulation:', type);
   };
 
   const handlePathwaySelect = (pathway: 'nurture' | 'regulate') => {
