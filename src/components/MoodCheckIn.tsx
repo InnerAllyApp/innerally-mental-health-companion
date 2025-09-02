@@ -150,7 +150,6 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
           <div className="space-y-3">
             {/* Audio Experience Options */}
             <div className="space-y-2">
-              <h4 className="text-sm font-medium text-[hsl(var(--regulate-foreground))]">Audio Experience</h4>
               
               <Button
                 onClick={() => handleRegulationChoice('audio', 'binaural')}

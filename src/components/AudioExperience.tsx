@@ -224,7 +224,7 @@ export const AudioExperience = ({ selectedMood, isVisible, audioType: initialAud
                   <div className="text-sm text-muted-foreground bg-muted/30 p-3 rounded-lg">
                     <p className="mb-1"><strong>Base Frequency:</strong> {frequencies.base}Hz</p>
                     <p className="mb-2"><strong>Binaural Beat:</strong> {frequencies.beat}Hz</p>
-                    <p className="text-xs">🎧 <strong>Headphones required</strong> for binaural effect</p>
+                    <p className="text-xs">🎧 <strong>Headphones required for binaural effect</strong></p>
                   </div>
 
                   <div className="space-y-3">
