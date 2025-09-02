@@ -368,11 +368,6 @@ export const AngerProcessing: React.FC<AngerProcessingProps> = ({ onComplete }) 
       case 'alignedAction':
         return (
           <div className="space-y-4">
-            <div className="p-4 bg-muted/50 rounded-lg">
-              <p className="text-sm text-muted-foreground mb-2">
-                Remember: Focus on actions that won't harm yourself or others. Consider whether you need to take action or practice radical acceptance.
-              </p>
-            </div>
             <Textarea
               value={alignedAction}
               onChange={(e) => setAlignedAction(e.target.value)}
