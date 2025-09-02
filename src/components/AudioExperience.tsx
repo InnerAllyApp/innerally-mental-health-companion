@@ -285,78 +285,78 @@ export const AudioExperience = ({ selectedMood, isVisible, audioType: initialAud
                     </p>
                   </div>
 
-                  <div className="space-y-3">
-                    {isNurtureMood ? (
-                      <>
-                        <div className="space-y-2">
-                          <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                            🌱 Growing
-                          </h4>
-                          {soundscapes.slice(0, 3).map((soundscape, index) => (
-                            <Button
-                              key={index}
-                              variant="outline"
-                              onClick={() => handleSoundscapeClick(soundscape.url, soundscape.name)}
-                              className="w-full justify-between bg-muted/20 hover:bg-muted/40 border-primary/20"
-                            >
-                              <span>{soundscape.name}</span>
-                              <ExternalLink className="h-4 w-4" />
-                            </Button>
-                          ))}
-                        </div>
+                   <div className="space-y-3">
+                     {isNurtureMood ? (
+                       <>
+                         <div className="space-y-2">
+                           <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                             🌱 Growing
+                           </h4>
+                           {soundscapeConfig.growing.map((soundscape, index) => (
+                             <Button
+                               key={index}
+                               variant="outline"
+                               onClick={() => handleSoundscapeClick(soundscape.url, soundscape.name)}
+                               className="w-full justify-between bg-muted/20 hover:bg-muted/40 border-primary/20"
+                             >
+                               <span>{soundscape.name}</span>
+                               <ExternalLink className="h-4 w-4" />
+                             </Button>
+                           ))}
+                         </div>
 
-                        <div className="space-y-2">
-                          <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                            💙 Healing
-                          </h4>
-                          {soundscapeConfig.healing.map((soundscape, index) => (
-                            <Button
-                              key={index}
-                              variant="outline"
-                              onClick={() => handleSoundscapeClick(soundscape.url, soundscape.name)}
-                              className="w-full justify-between bg-muted/20 hover:bg-muted/40 border-primary/20"
-                            >
-                              <span>{soundscape.name}</span>
-                              <ExternalLink className="h-4 w-4" />
-                            </Button>
-                          ))}
-                        </div>
+                         <div className="space-y-2">
+                           <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                             💙 Healing
+                           </h4>
+                           {soundscapeConfig.healing.map((soundscape, index) => (
+                             <Button
+                               key={index}
+                               variant="outline"
+                               onClick={() => handleSoundscapeClick(soundscape.url, soundscape.name)}
+                               className="w-full justify-between bg-muted/20 hover:bg-muted/40 border-primary/20"
+                             >
+                               <span>{soundscape.name}</span>
+                               <ExternalLink className="h-4 w-4" />
+                             </Button>
+                           ))}
+                         </div>
 
-                        <div className="space-y-2">
-                          <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                            😌 Centered
-                          </h4>
-                          {soundscapeConfig.centered.map((soundscape, index) => (
-                            <Button
-                              key={index}
-                              variant="outline"
-                              onClick={() => handleSoundscapeClick(soundscape.url, soundscape.name)}
-                              className="w-full justify-between bg-muted/20 hover:bg-muted/40 border-primary/20"
-                            >
-                              <span>{soundscape.name}</span>
-                              <ExternalLink className="h-4 w-4" />
-                            </Button>
-                          ))}
-                        </div>
+                         <div className="space-y-2">
+                           <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                             😌 Centered
+                           </h4>
+                           {soundscapeConfig.centered.map((soundscape, index) => (
+                             <Button
+                               key={index}
+                               variant="outline"
+                               onClick={() => handleSoundscapeClick(soundscape.url, soundscape.name)}
+                               className="w-full justify-between bg-muted/20 hover:bg-muted/40 border-primary/20"
+                             >
+                               <span>{soundscape.name}</span>
+                               <ExternalLink className="h-4 w-4" />
+                             </Button>
+                           ))}
+                         </div>
 
-                        <div className="space-y-2">
-                          <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                            🌙 Gentle
-                          </h4>
-                          {soundscapeConfig.gentle.map((soundscape, index) => (
-                            <Button
-                              key={index}
-                              variant="outline"
-                              onClick={() => handleSoundscapeClick(soundscape.url, soundscape.name)}
-                              className="w-full justify-between bg-muted/20 hover:bg-muted/40 border-primary/20"
-                            >
-                              <span>{soundscape.name}</span>
-                              <ExternalLink className="h-4 w-4" />
-                            </Button>
-                          ))}
-                        </div>
-                      </>
-                    ) : (
+                         <div className="space-y-2">
+                           <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                             🌙 Gentle
+                           </h4>
+                           {soundscapeConfig.gentle.map((soundscape, index) => (
+                             <Button
+                               key={index}
+                               variant="outline"
+                               onClick={() => handleSoundscapeClick(soundscape.url, soundscape.name)}
+                               className="w-full justify-between bg-muted/20 hover:bg-muted/40 border-primary/20"
+                             >
+                               <span>{soundscape.name}</span>
+                               <ExternalLink className="h-4 w-4" />
+                             </Button>
+                           ))}
+                         </div>
+                       </>
+                     ) : (
                       <div className="space-y-2">
                         <p className="text-sm font-medium text-foreground">Select your soundscape:</p>
                         {soundscapes.map((soundscape, index) => (
