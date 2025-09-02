@@ -155,11 +155,11 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
               <Button
                 onClick={() => handleRegulationChoice('audio', 'binaural')}
                 variant="outline"
-                className="w-full p-4 h-auto text-left border-[hsl(var(--regulate-primary)_/_0.3)] hover:bg-[hsl(var(--regulate-primary)_/_0.1)]"
+                className="w-full p-3 sm:p-4 h-auto text-left border-[hsl(var(--regulate-primary)_/_0.3)] hover:bg-[hsl(var(--regulate-primary)_/_0.1)]"
               >
                 <div className="flex items-start gap-3">
-                  <div className="text-xl">🎧</div>
-                  <div>
+                  <div className="text-xl shrink-0">🎧</div>
+                  <div className="min-w-0">
                     <h5 className="font-medium text-[hsl(var(--regulate-foreground))] mb-1">Binaural Beats</h5>
                     <p className="text-sm text-muted-foreground">
                       Therapeutic frequencies designed for your current emotional state
@@ -171,11 +171,11 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
               <Button
                 onClick={() => handleRegulationChoice('audio', 'soundscape')}
                 variant="outline"
-                className="w-full p-4 h-auto text-left border-[hsl(var(--regulate-primary)_/_0.3)] hover:bg-[hsl(var(--regulate-primary)_/_0.1)]"
+                className="w-full p-3 sm:p-4 h-auto text-left border-[hsl(var(--regulate-primary)_/_0.3)] hover:bg-[hsl(var(--regulate-primary)_/_0.1)]"
               >
                 <div className="flex items-start gap-3">
-                  <div className="text-xl">🌊</div>
-                  <div>
+                  <div className="text-xl shrink-0">🌊</div>
+                  <div className="min-w-0">
                     <h5 className="font-medium text-[hsl(var(--regulate-foreground))] mb-1">Healing Soundscapes</h5>
                     <p className="text-sm text-muted-foreground">
                       Curated environmental sounds to soothe and ground you
@@ -189,11 +189,11 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
             <Button
               onClick={() => handleRegulationChoice('practices')}
               variant="outline"
-              className="w-full p-4 h-auto text-left border-[hsl(var(--regulate-primary)_/_0.3)] hover:bg-[hsl(var(--regulate-primary)_/_0.1)]"
+              className="w-full p-3 sm:p-4 h-auto text-left border-[hsl(var(--regulate-primary)_/_0.3)] hover:bg-[hsl(var(--regulate-primary)_/_0.1)]"
             >
               <div className="flex items-start gap-3">
-                <div className="text-xl">⏱️</div>
-                <div>
+                <div className="text-xl shrink-0">⏱️</div>
+                <div className="min-w-0">
                   <h5 className="font-medium text-[hsl(var(--regulate-foreground))] mb-1">Quick Practices</h5>
                   <p className="text-sm text-muted-foreground">
                     Guided mental exercises and grounding techniques (2-5 minutes)
@@ -386,16 +386,16 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
                 key={pathway.id}
                 onClick={() => handlePathwaySelect(pathway.id)}
                 variant="outline"
-                className={`p-6 h-auto text-left ${pathway.gradient} ${pathway.borderColor} hover:scale-[1.02] transition-[var(--transition-healing)]`}
+                className={`p-4 sm:p-6 h-auto text-left ${pathway.gradient} ${pathway.borderColor} hover:scale-[1.02] transition-[var(--transition-healing)]`}
               >
-                <div className="flex items-start gap-4 w-full">
-                  <div className="text-3xl">{pathway.icon}</div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      <h4 className="text-lg font-semibold text-foreground">{pathway.title}</h4>
+                <div className="flex items-start gap-3 sm:gap-4 w-full">
+                  <div className="text-2xl sm:text-3xl shrink-0">{pathway.icon}</div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mb-2">
+                      <h4 className="text-base sm:text-lg font-semibold text-foreground">{pathway.title}</h4>
                       <span className="text-sm text-muted-foreground">— {pathway.subtitle}</span>
                     </div>
-                    <p className="text-sm text-muted-foreground mb-3">
+                    <p className="text-sm text-muted-foreground mb-3 leading-relaxed">
                       {pathway.description}
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -405,7 +405,7 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
                           className="inline-flex items-center gap-1 text-xs bg-muted/30 px-2 py-1 rounded-full"
                         >
                           <span>{mood.emoji}</span>
-                          <span>{mood.label}</span>
+                          <span className="hidden sm:inline">{mood.label}</span>
                         </span>
                       ))}
                     </div>
@@ -437,7 +437,7 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
           </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {currentPathway.moods.map((mood) => (
             <button
               key={mood.value}
