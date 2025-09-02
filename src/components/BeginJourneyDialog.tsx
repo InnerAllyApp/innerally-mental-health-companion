@@ -8,6 +8,8 @@ interface BeginJourneyDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onComplete: () => void;
+  shouldAskIntention?: boolean;
+  onIntentionSaved?: () => void;
 }
 
 interface MoodOption {
@@ -25,15 +27,16 @@ const moodOptions: MoodOption[] = [
   { emoji: '😡', label: 'Frustrated', value: 'frustrated' },
 ];
 
-export const BeginJourneyDialog = ({ open, onOpenChange, onComplete }: BeginJourneyDialogProps) => {
+export const BeginJourneyDialog = ({ open, onOpenChange, onComplete, shouldAskIntention = true, onIntentionSaved }: BeginJourneyDialogProps) => {
   const [step, setStep] = useState<'welcome' | 'intention' | 'mood'>('welcome');
   const [intention, setIntention] = useState('');
   const [selectedMood, setSelectedMood] = useState('');
 
   const handleNext = () => {
     if (step === 'welcome') {
-      setStep('intention');
+      setStep(shouldAskIntention ? 'intention' : 'mood');
     } else if (step === 'intention') {
+      onIntentionSaved?.();
       setStep('mood');
     } else {
       // Complete the journey
@@ -120,7 +123,7 @@ export const BeginJourneyDialog = ({ open, onOpenChange, onComplete }: BeginJour
               <Button
                 variant="outline"
                 onClick={() => {
-                  if (step === 'mood') setStep('intention');
+                  if (step === 'mood') setStep(shouldAskIntention ? 'intention' : 'welcome');
                   else if (step === 'intention') setStep('welcome');
                 }}
                 className="flex-1"

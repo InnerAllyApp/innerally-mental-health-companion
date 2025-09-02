@@ -13,7 +13,7 @@ const Index = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [showBeginJourney, setShowBeginJourney] = useState(false);
-  const { sessionRow, isWithin24Hours, updateLastMoodCheckIn } = useUserSession(user);
+  const { sessionRow, isWithin24Hours, updateLastMoodCheckIn, updateLastIntentionSet } = useUserSession(user);
 
   useEffect(() => {
     const checkAuthAndSession = async () => {
@@ -96,6 +96,11 @@ const Index = () => {
           open={showBeginJourney}
           onOpenChange={setShowBeginJourney}
           onComplete={handleJourneyComplete}
+          shouldAskIntention={(() => {
+            const last = sessionRow?.last_intention_set ? new Date(sessionRow.last_intention_set).getTime() : 0;
+            return Date.now() - last >= 24 * 60 * 60 * 1000;
+          })()}
+          onIntentionSaved={updateLastIntentionSet}
         />
 
         {/* Growth & Practice Row */}

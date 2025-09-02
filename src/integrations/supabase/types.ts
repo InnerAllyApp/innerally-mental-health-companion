@@ -72,6 +72,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          last_intention_set: string | null
           last_login: string
           last_mood_checkin: string | null
           login_count: number
@@ -81,6 +82,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          last_intention_set?: string | null
           last_login?: string
           last_mood_checkin?: string | null
           login_count?: number
@@ -90,6 +92,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          last_intention_set?: string | null
           last_login?: string
           last_mood_checkin?: string | null
           login_count?: number
