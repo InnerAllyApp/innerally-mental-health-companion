@@ -60,6 +60,8 @@ export const QuickPractices = () => {
   const [showCompletion, setShowCompletion] = useState(false);
   const [textObservations, setTextObservations] = useState<string[]>([]);
   const [currentObservation, setCurrentObservation] = useState('');
+  const [accomplishments, setAccomplishments] = useState<string[]>([]);
+  const [currentAccomplishment, setCurrentAccomplishment] = useState('');
 
   const mediaRecorder = useRef<MediaRecorder | null>(null);
   const audioChunks = useRef<Blob[]>([]);
@@ -190,6 +192,36 @@ export const QuickPractices = () => {
     }
   };
 
+  const saveAccomplishment = async () => {
+    if (!currentAccomplishment.trim() || !user) return;
+
+    try {
+      const { error } = await supabase
+        .from('accomplishments')
+        .insert({
+          user_id: user.id,
+          content: currentAccomplishment.trim()
+        });
+
+      if (error) throw error;
+
+      setAccomplishments([...accomplishments, currentAccomplishment.trim()]);
+      setCurrentAccomplishment('');
+      
+      toast({
+        title: "Accomplishment Saved",
+        description: "Your accomplishment has been recorded for 24 hours.",
+      });
+    } catch (error) {
+      console.error('Error saving accomplishment:', error);
+      toast({
+        title: "Save Error",
+        description: "Failed to save accomplishment.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const nextStep = () => {
     console.log('👆 Next step clicked - Current step:', currentStep);
     if (selectedPractice && currentStep < selectedPractice.content!.length - 1) {
@@ -252,6 +284,8 @@ export const QuickPractices = () => {
     setTimeLeft(300);
     setTextObservations([]);
     setCurrentObservation('');
+    setAccomplishments([]);
+    setCurrentAccomplishment('');
     
     if (mediaRecorder.current && isRecording) {
       mediaRecorder.current.stop();
@@ -366,6 +400,56 @@ export const QuickPractices = () => {
               {selectedPractice.content![currentStep]}
             </p>
           </div>
+
+          {/* Accomplishments Input for Self-Worth section */}
+          {selectedPractice.category === 'self-worth' && currentStep === 3 && (
+            <div className="bg-muted/20 p-4 rounded-lg border border-muted/40 space-y-4">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-medium text-foreground">
+                  Write Your Recent Accomplishments
+                </p>
+                <Badge variant="outline" className="text-xs">
+                  {accomplishments.length} saved
+                </Badge>
+              </div>
+              
+              <div className="space-y-2">
+                <Textarea
+                  value={currentAccomplishment}
+                  onChange={(e) => setCurrentAccomplishment(e.target.value)}
+                  placeholder="Describe something you're proud of recently - big or small..."
+                  className="min-h-[80px] resize-none"
+                />
+                <Button
+                  onClick={saveAccomplishment}
+                  size="sm"
+                  variant="outline"
+                  disabled={!currentAccomplishment.trim()}
+                  className="w-full"
+                >
+                  <PenTool className="h-4 w-4 mr-2" />
+                  Save Accomplishment
+                </Button>
+              </div>
+
+              {accomplishments.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-xs text-muted-foreground">Your accomplishments:</p>
+                  <div className="space-y-1 max-h-32 overflow-y-auto">
+                    {accomplishments.map((accomplishment, index) => (
+                      <div key={index} className="bg-card/30 p-2 rounded text-xs text-foreground">
+                        {accomplishment}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <p className="text-xs text-muted-foreground">
+                Accomplishments are saved for 24 hours to help track your progress.
+              </p>
+            </div>
+          )}
 
           {/* Text Input and Voice Memo for 5-4-3-2-1 practice */}
           {selectedPractice.allowTextInput && currentStep >= 1 && currentStep <= 5 && (

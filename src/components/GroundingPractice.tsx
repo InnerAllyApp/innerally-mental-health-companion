@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
-import { Brain, Mic, MicOff, PenTool, Hand, Heart, Zap } from 'lucide-react';
+import { Brain, Mic, MicOff, PenTool, Hand, Heart, Zap, Play, Trash2, Save } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -36,6 +36,12 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [hasRecording, setHasRecording] = useState(false);
+  const [voiceMemoSessionId, setVoiceMemoSessionId] = useState<string | null>(null);
+  const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [showKeepDialog, setShowKeepDialog] = useState(false);
+  const [timerMinutes, setTimerMinutes] = useState(5);
+  const [timerSeconds, setTimerSeconds] = useState(0);
   
   // Step responses
   const [seeResponses, setSeeResponses] = useState<string[]>([]);
@@ -123,6 +129,25 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
   useEffect(() => {
     initializeSession();
   }, []);
+
+  // Timer countdown effect
+  useEffect(() => {
+    if (showKeepDialog && (timerMinutes > 0 || timerSeconds > 0)) {
+      const timer = setTimeout(() => {
+        if (timerSeconds > 0) {
+          setTimerSeconds(timerSeconds - 1);
+        } else if (timerMinutes > 0) {
+          setTimerMinutes(timerMinutes - 1);
+          setTimerSeconds(59);
+        }
+      }, 1000);
+
+      return () => clearTimeout(timer);
+    } else if (showKeepDialog && timerMinutes === 0 && timerSeconds === 0) {
+      // Auto-delete when timer expires
+      handleDeleteRecording();
+    }
+  }, [showKeepDialog, timerMinutes, timerSeconds]);
 
   const initializeSession = async () => {
     if (!user) return;
@@ -289,11 +314,143 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
     }
   };
 
-  const stopRecording = () => {
+  const stopRecording = async () => {
     if (mediaRecorder.current && isRecording) {
       mediaRecorder.current.stop();
       setIsRecording(false);
+      
+      // Wait for the recording to be processed
+      setTimeout(async () => {
+        const audioBlob = new Blob(audioChunks.current, { type: 'audio/webm' });
+        setAudioBlob(audioBlob);
+        
+        // Save recording to Supabase storage and create voice memo session
+        await saveRecordingToStorage(audioBlob);
+        
+        // Show keep/delete dialog with timer
+        setShowKeepDialog(true);
+        setTimerMinutes(5);
+        setTimerSeconds(0);
+      }, 100);
     }
+  };
+
+  const saveRecordingToStorage = async (blob: Blob) => {
+    if (!user || !sessionId) return;
+
+    try {
+      const currentStepType = steps[currentStep].responseType;
+      if (!currentStepType) return;
+
+      const fileName = `grounding_${sessionId}_${currentStepType}_${Date.now()}.webm`;
+      const filePath = `${user.id}/${fileName}`;
+
+      // Upload to Supabase storage
+      const { error: uploadError } = await supabase.storage
+        .from('voice-memos')
+        .upload(filePath, blob);
+
+      if (uploadError) throw uploadError;
+
+      // Create voice memo session record
+      const { data, error } = await supabase
+        .from('voice_memo_grounding_sessions')
+        .insert({
+          user_id: user.id,
+          grounding_session_id: sessionId,
+          file_path: filePath,
+          step_type: currentStepType
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      setVoiceMemoSessionId(data.id);
+
+    } catch (error) {
+      console.error('Error saving recording:', error);
+      toast({
+        title: "Error",
+        description: "Failed to save recording.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const playRecording = () => {
+    if (audioBlob && !isPlaying) {
+      const audio = new Audio(URL.createObjectURL(audioBlob));
+      setIsPlaying(true);
+      
+      audio.onended = () => {
+        setIsPlaying(false);
+      };
+      
+      audio.play().catch(error => {
+        console.error('Error playing audio:', error);
+        setIsPlaying(false);
+      });
+    }
+  };
+
+  const handleKeepRecording = async () => {
+    if (!voiceMemoSessionId) return;
+
+    try {
+      await supabase
+        .from('voice_memo_grounding_sessions')
+        .update({ 
+          keep_recording: true, 
+          completed_at: new Date().toISOString(),
+          auto_delete_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() // 24 hours from now
+        })
+        .eq('id', voiceMemoSessionId);
+
+      setShowKeepDialog(false);
+      toast({
+        title: "Recording Saved",
+        description: "Your voice memo has been saved for 24 hours.",
+      });
+      
+      resetRecordingState();
+    } catch (error) {
+      console.error('Error keeping recording:', error);
+      toast({
+        title: "Error",
+        description: "Failed to save recording.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleDeleteRecording = async () => {
+    if (!voiceMemoSessionId) return;
+
+    try {
+      // Mark for deletion
+      await supabase
+        .from('voice_memo_grounding_sessions')
+        .update({ keep_recording: false })
+        .eq('id', voiceMemoSessionId);
+
+      setShowKeepDialog(false);
+      toast({
+        title: "Recording Deleted",
+        description: "Your voice memo has been deleted.",
+      });
+      
+      resetRecordingState();
+    } catch (error) {
+      console.error('Error deleting recording:', error);
+    }
+  };
+
+  const resetRecordingState = () => {
+    setHasRecording(false);
+    setAudioBlob(null);
+    setVoiceMemoSessionId(null);
+    setTimerMinutes(5);
+    setTimerSeconds(0);
   };
 
   const currentStepData = steps[currentStep];
@@ -396,24 +553,43 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
               <p className="text-xs text-muted-foreground mb-2">
                 Or record a voice memo
               </p>
-              <Button
-                onClick={isRecording ? stopRecording : startRecording}
-                variant={isRecording ? "destructive" : "outline"}
-                size="sm"
-                className="w-full"
-              >
-                {isRecording ? (
-                  <>
-                    <MicOff className="h-4 w-4 mr-2" />
-                    Stop Recording
-                  </>
-                ) : (
-                  <>
-                    <Mic className="h-4 w-4 mr-2" />
-                    Record Response
-                  </>
-                )}
-              </Button>
+              
+              {!hasRecording ? (
+                <Button
+                  onClick={isRecording ? stopRecording : startRecording}
+                  variant={isRecording ? "destructive" : "outline"}
+                  size="sm"
+                  className="w-full"
+                >
+                  {isRecording ? (
+                    <>
+                      <MicOff className="h-4 w-4 mr-2" />
+                      Stop Recording
+                    </>
+                  ) : (
+                    <>
+                      <Mic className="h-4 w-4 mr-2" />
+                      Record Response
+                    </>
+                  )}
+                </Button>
+              ) : (
+                <div className="space-y-2">
+                  <Button
+                    onClick={playRecording}
+                    disabled={isPlaying}
+                    variant="outline"
+                    size="sm"
+                    className="w-full"
+                  >
+                    <Play className="h-4 w-4 mr-2" />
+                    {isPlaying ? 'Playing...' : 'Play Recording'}
+                  </Button>
+                  <div className="text-xs text-center text-muted-foreground">
+                    Recording saved. Decision required in 5 minutes.
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -511,6 +687,59 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
           </Button>
         </div>
       </div>
+
+      {/* Keep/Delete Recording Dialog */}
+      <Dialog open={showKeepDialog} onOpenChange={setShowKeepDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Keep Your Recording?</DialogTitle>
+            <DialogDescription>
+              Would you like to keep your voice memo? It will be stored securely for 24 hours.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div className="bg-muted/30 p-3 rounded-lg border border-border/50">
+              <div className="flex items-center justify-center gap-2 text-sm">
+                <span className="text-muted-foreground">Auto-delete in:</span>
+                <span className="font-mono font-medium text-foreground">
+                  {String(timerMinutes).padStart(2, '0')}:{String(timerSeconds).padStart(2, '0')}
+                </span>
+              </div>
+            </div>
+
+            {audioBlob && (
+              <Button
+                onClick={playRecording}
+                disabled={isPlaying}
+                variant="outline"
+                className="w-full"
+              >
+                <Play className="h-4 w-4 mr-2" />
+                {isPlaying ? 'Playing...' : 'Listen to Recording'}
+              </Button>
+            )}
+
+            <div className="flex gap-2">
+              <Button
+                onClick={handleDeleteRecording}
+                variant="destructive"
+                className="flex-1"
+              >
+                <Trash2 className="h-4 w-4 mr-2" />
+                Delete
+              </Button>
+              <Button
+                onClick={handleKeepRecording}
+                className="flex-1"
+              >
+                <Save className="h-4 w-4 mr-2" />
+                Keep (24h)
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 };

@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      accomplishments: {
+        Row: {
+          content: string
+          created_at: string | null
+          expires_at: string | null
+          id: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       grounding_sessions: {
         Row: {
           completed_at: string | null
@@ -173,6 +197,42 @@ export type Database = {
         }
         Relationships: []
       }
+      voice_memo_grounding_sessions: {
+        Row: {
+          auto_delete_at: string | null
+          completed_at: string | null
+          created_at: string | null
+          file_path: string
+          grounding_session_id: string | null
+          id: string
+          keep_recording: boolean | null
+          step_type: string
+          user_id: string
+        }
+        Insert: {
+          auto_delete_at?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          file_path: string
+          grounding_session_id?: string | null
+          id?: string
+          keep_recording?: boolean | null
+          step_type: string
+          user_id: string
+        }
+        Update: {
+          auto_delete_at?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          file_path?: string
+          grounding_session_id?: string | null
+          id?: string
+          keep_recording?: boolean | null
+          step_type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       voice_memo_sessions: {
         Row: {
           auto_delete_at: string | null
@@ -244,11 +304,27 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cleanup_expired_accomplishments: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       cleanup_expired_grounding_sessions: {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      cleanup_expired_voice_memo_grounding_sessions: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       cleanup_expired_voice_memos: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_old_accomplishments: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_old_grounding_sessions: {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
