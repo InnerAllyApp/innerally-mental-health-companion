@@ -111,6 +111,7 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
   };
 
   const handleRegulationChoice = (type: 'audio' | 'practices', musicType?: 'binaural' | 'soundscape') => {
+    console.log('🎯 Regulation choice made:', { type, musicType, selectedMood });
     setSelectedRegulation(type);
     if (musicType) {
       setAudioType(musicType);
