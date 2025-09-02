@@ -89,7 +89,7 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
     },
     { 
       title: "3 Things You Touch", 
-      content: "Focus on 3 different areas: your chest, stomach, or shoulders. Touch each area and notice the sensations.",
+      content: "Focus on 3 different areas: your chest, stomach, or shoulders. Touch the area that you feel the tightness in and breathe into the sensations.",
       icon: <Hand className="h-5 w-5" />,
       responseType: 'touch',
       hasSensations: true
