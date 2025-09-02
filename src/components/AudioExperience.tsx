@@ -27,19 +27,23 @@ const moodToFrequency = {
 
 const soundscapeConfig = {
   growing: [
-    { name: 'Autumn Walk', url: 'https://mynoise.net/NoiseMachines/autumnWalkSoundscapeGenerator.php?l=40404040404020202020' },
-    { name: 'Primeval Forest', url: 'https://mynoise.net/NoiseMachines/primevalEuropeanForestSoundscapeGenerator.php?l=30303030303030303030' }
+    { name: '🌱 Autumn Walk', url: 'https://mynoise.net/NoiseMachines/autumnWalkSoundscapeGenerator.php?l=40404040404020202020' },
+    { name: '🌱 Primeval Forest', url: 'https://mynoise.net/NoiseMachines/primevalEuropeanForestSoundscapeGenerator.php?l=30303030303030303030' },
+    { name: '🌱 Take It Easy', url: 'https://mynoise.net/NoiseMachines/takeItEasySoundscapeGenerator.php?l=30303030303030303030' }
   ],
   healing: [
-    { name: 'Singing Bowls', url: 'https://mynoise.net/NoiseMachines/singingBowlsDroneGenerator.php?l=50505050505050505050' },
-    { name: 'Temple Bells', url: 'https://mynoise.net/NoiseMachines/windchimesGenerator.php?l=40404040404040404040' }
+    { name: '💙 Singing Bowls', url: 'https://mynoise.net/NoiseMachines/singingBowlsDroneGenerator.php?l=50505050505050505050' },
+    { name: '💙 Temple Bells', url: 'https://mynoise.net/NoiseMachines/windchimesGenerator.php?l=40404040404040404040' },
+    { name: '💙 Zen Garden', url: 'https://mynoise.net/NoiseMachines/zenGardenNoiseGenerator.php?l=40404040404040404040' }
   ],
   centered: [
-    { name: 'Bamboo Garden', url: 'https://mynoise.net/NoiseMachines/bambooGardenSoundscapeGenerator.php?l=40404040404040404040' },
-    { name: 'Japanese Garden', url: 'https://mynoise.net/NoiseMachines/japaneseGardenSoundscapeGenerator.php?l=30303030303030303030' }
+    { name: '😌 Bamboo Garden', url: 'https://mynoise.net/NoiseMachines/bambooGardenSoundscapeGenerator.php?l=40404040404040404040' },
+    { name: '😌 Japanese Garden', url: 'https://mynoise.net/NoiseMachines/japaneseGardenSoundscapeGenerator.php?l=30303030303030303030' },
+    { name: '😌 Spring Walk', url: 'https://mynoise.net/NoiseMachines/springWalkSoundscapeGenerator.php?l=30303030303030303030' }
   ],
   gentle: [
-    { name: 'Sleeping Dragon', url: 'https://mynoise.net/NoiseMachines/sleepingDragonToneGenerator.php?l=40404040404040404040' }
+    { name: '🌙 Sleeping Dragon', url: 'https://mynoise.net/NoiseMachines/sleepingDragonToneGenerator.php?l=40404040404040404040' },
+    { name: '🌙 Anamnesis', url: 'https://mynoise.net/NoiseMachines/anamnesisNoiseGenerator.php?l=40404040404040404040' }
   ],
   sad: [
     { name: 'Rainy Day', url: 'https://mynoise.net/NoiseMachines/rainNoiseGenerator.php?l=40404040404040404040' }

@@ -17,12 +17,6 @@ export const HeroSection = () => {
 
       {/* Content */}
       <div className="relative z-10 text-center px-6 max-w-4xl mx-auto">
-        <div className="flex items-center justify-center gap-2 mb-4">
-          <Sparkles className="h-6 w-6 text-primary" />
-          <span className="text-primary font-medium tracking-wide">INNERALLY</span>
-          <Heart className="h-5 w-5 text-accent" />
-        </div>
-        
         <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6 leading-tight">
           Your Personal{' '}
           <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
