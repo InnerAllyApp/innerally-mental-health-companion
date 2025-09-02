@@ -75,7 +75,10 @@ export const ensureUserSessionOnLogin = async (userId: string) => {
     const lastLoginTs = new Date((data as any).last_login).getTime();
     const lastMoodTs = (data as any).last_mood_checkin ? new Date((data as any).last_mood_checkin).getTime() : 0;
     const now = Date.now();
-    shouldPromptCheckIn = (now - Math.max(lastLoginTs, lastMoodTs)) >= HOURS_24;
+    
+    // Only prompt if they haven't done a mood check-in in the last 24 hours
+    // If they have never done a mood check-in, always prompt
+    shouldPromptCheckIn = lastMoodTs === 0 || (now - lastMoodTs) >= HOURS_24;
 
     await supabase
       .from('user_sessions')
