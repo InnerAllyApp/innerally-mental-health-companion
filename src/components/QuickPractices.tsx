@@ -32,8 +32,8 @@ const practices: Practice[] = [
     allowTextInput: true,
     content: [
       "You are worthy of love and respect exactly as you are.",
-      "Your feelings are valid and deserve to be heard.", 
-      "You have survived 100% of your difficult days so far.",
+      "Record your observation during the time your presence is valued", 
+      "Record your observation during the time you have survived your difficult days and overcome the difficulty. What were the valuable lessons?",
       "What are some accomplishments you're proud of recently? Write them down.",
       "Take a moment to really acknowledge your growth and progress.",
       "You are doing better than you think you are."
@@ -451,12 +451,12 @@ export const QuickPractices = () => {
             </div>
           )}
 
-          {/* Text Input and Voice Memo for 5-4-3-2-1 practice */}
-          {selectedPractice.allowTextInput && currentStep >= 1 && currentStep <= 5 && (
+          {/* Text Input and Voice Memo for self-worth practice */}
+          {selectedPractice.allowTextInput && currentStep >= 1 && currentStep <= 2 && (
             <div className="bg-muted/20 p-4 rounded-lg border border-muted/40 space-y-4">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-medium text-foreground">
-                  Record Your Observations
+                  Write
                 </p>
                 <div className="flex gap-2">
                   {textObservations[currentStep - 1] && (
@@ -479,13 +479,10 @@ export const QuickPractices = () => {
                 <Textarea
                   value={currentObservation}
                   onChange={(e) => setCurrentObservation(e.target.value)}
-                  placeholder={`Write what you ${
-                    currentStep === 1 ? 'see' :
-                    currentStep === 2 ? 'hear' :
-                    currentStep === 3 ? 'can touch or feel' :
-                    currentStep === 4 ? 'smell' :
-                    'taste'
-                  }...`}
+                  placeholder={currentStep === 1 ? 
+                    "Write your observations about when your presence is valued..." :
+                    "Write your observations about surviving difficult days and valuable lessons learned..."
+                  }
                   className="min-h-[80px] resize-none"
                 />
                 <Button

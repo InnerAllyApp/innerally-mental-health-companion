@@ -118,7 +118,8 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
       setAudioType(musicType);
       console.log('🎵 Audio type set to:', musicType);
     }
-    setIsSubmitted(true);
+    setShowRegulationChoice(false); // Close the choice screen
+    setIsSubmitted(true); // Show the selected experience
     console.log('✅ State should be updated - isSubmitted: true, selectedRegulation:', type);
   };
 
