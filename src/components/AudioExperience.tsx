@@ -376,11 +376,12 @@ export const AudioExperience = ({ selectedMood, isVisible, audioType: initialAud
                         {soundscapes.map((soundscape, index) => (
                           <Button
                             key={index}
-                            variant={selectedSoundscape === soundscape.name ? "default" : "outline"}
-                            onClick={() => setSelectedSoundscape(soundscape.name)}
-                            className="w-full justify-start bg-muted/20 hover:bg-muted/40 border-primary/20"
+                            variant="outline"
+                            onClick={() => handleSoundscapeClick(soundscape.url, soundscape.name)}
+                            className="w-full justify-between bg-muted/20 hover:bg-muted/40 border-primary/20"
                           >
                             <span>{soundscape.name}</span>
+                            <ExternalLink className="h-4 w-4" />
                           </Button>
                         ))}
                       </div>
