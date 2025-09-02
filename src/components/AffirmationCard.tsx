@@ -60,11 +60,11 @@ export const AffirmationCard = ({ affirmation, futureYou }: AffirmationCardProps
         </div>
 
         {/* Future You Reminder */}
-        <div className="bg-gradient-to-br from-slate-700/95 to-slate-800/95 rounded-lg p-4 border border-slate-600/50 shadow-sm">
-          <h4 className="font-medium text-slate-50 mb-2">
+        <div className="bg-gradient-to-br from-slate-700/95 to-slate-800/95 rounded-lg p-3 sm:p-4 border border-slate-600/50 shadow-sm">
+          <h4 className="font-medium text-slate-50 mb-2 text-sm sm:text-base">
             Future You Reminder
           </h4>
-          <p className="text-sm text-slate-100/90 leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-100/90 leading-relaxed">
             {futureYou}
           </p>
         </div>

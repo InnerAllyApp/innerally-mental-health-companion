@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      intentions: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          timeframe: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          timeframe?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          timeframe?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       posts: {
         Row: {
           content: string | null
@@ -72,7 +99,6 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          last_intention_set: string | null
           last_login: string
           last_mood_checkin: string | null
           login_count: number
@@ -82,7 +108,6 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
-          last_intention_set?: string | null
           last_login?: string
           last_mood_checkin?: string | null
           login_count?: number
@@ -92,7 +117,6 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
-          last_intention_set?: string | null
           last_login?: string
           last_mood_checkin?: string | null
           login_count?: number

@@ -8,12 +8,14 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserSession, ensureUserSessionOnLogin } from '@/hooks/useUserSession';
+import { useIntentions } from '@/hooks/useIntentions';
 
 const Index = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [showBeginJourney, setShowBeginJourney] = useState(false);
-  const { sessionRow, isWithin24Hours, updateLastMoodCheckIn, updateLastIntentionSet } = useUserSession(user);
+  const { sessionRow, isWithin24Hours, updateLastMoodCheckIn } = useUserSession(user);
+  const { latestIntention, canCreateNewIntention, createIntention } = useIntentions(user);
 
   useEffect(() => {
     const checkAuthAndSession = async () => {
@@ -82,12 +84,12 @@ const Index = () => {
       <HeroSection />
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-6 py-12 space-y-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-12 space-y-4 sm:space-y-8">
         {/* Daily Focus Row */}
-        <div className="grid lg:grid-cols-2 gap-8">
+        <div className="grid md:grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
           <AffirmationCard 
             affirmation="I'm rewiring my brain with every conscious choice I make"
-            futureYou="You're becoming someone who trusts their intuition and acts with confidence."
+            futureYou={latestIntention?.content || "You're becoming someone who trusts their intuition and acts with confidence."}
           />
           <MoodCheckIn isFrequentUser={isWithin24Hours} />
         </div>
@@ -96,11 +98,10 @@ const Index = () => {
           open={showBeginJourney}
           onOpenChange={setShowBeginJourney}
           onComplete={handleJourneyComplete}
-          shouldAskIntention={(() => {
-            const last = sessionRow?.last_intention_set ? new Date(sessionRow.last_intention_set).getTime() : 0;
-            return Date.now() - last >= 24 * 60 * 60 * 1000;
-          })()}
-          onIntentionSaved={updateLastIntentionSet}
+          shouldAskIntention={canCreateNewIntention}
+          onIntentionSaved={async (content: string) => {
+            await createIntention(content);
+          }}
         />
 
         {/* Growth & Practice Row */}
@@ -109,11 +110,11 @@ const Index = () => {
         </div>
 
         {/* Daily Reflection Section */}
-        <div className="bg-card rounded-2xl p-8 border border-border/50 shadow-[var(--shadow-gentle)] text-center">
-          <h2 className="text-2xl font-semibold text-foreground mb-4">
+        <div className="bg-card rounded-2xl p-4 sm:p-6 lg:p-8 border border-border/50 shadow-[var(--shadow-gentle)] text-center">
+          <h2 className="text-lg sm:text-xl lg:text-2xl font-semibold text-foreground mb-3 sm:mb-4">
             "Every small step forward is rewiring your brain for healing"
           </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto">
             Your journey of transformation happens one conscious moment at a time. 
             You're already becoming the person you're meant to be.
           </p>

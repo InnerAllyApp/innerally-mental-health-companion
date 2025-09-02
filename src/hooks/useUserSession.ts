@@ -7,7 +7,6 @@ export interface UserSessionRow {
   user_id: string;
   last_login: string;
   last_mood_checkin: string | null;
-  last_intention_set: string | null;
   login_count: number;
 }
 
@@ -52,16 +51,9 @@ export const useUserSession = (user: User | null) => {
     fetchSession();
   }, [user, fetchSession]);
 
-  const updateLastIntentionSet = useCallback(async () => {
-    if (!user) return;
-    await supabase
-      .from('user_sessions')
-      .update({ last_intention_set: new Date().toISOString() })
-      .eq('user_id', user.id);
-    fetchSession();
-  }, [user, fetchSession]);
+  // Remove updateLastIntentionSet since we moved intentions to separate table
 
-  return { sessionRow, isWithin24Hours, loading, error, fetchSession, updateLastMoodCheckIn, updateLastIntentionSet };
+  return { sessionRow, isWithin24Hours, loading, error, fetchSession, updateLastMoodCheckIn };
 };
 
 export const ensureUserSessionOnLogin = async (userId: string) => {

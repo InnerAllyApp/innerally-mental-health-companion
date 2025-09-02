@@ -55,7 +55,9 @@ const soundscapeConfig = {
     { name: 'Fireplace', url: 'https://mynoise.net/NoiseMachines/fireNoiseGenerator.php?l=40404040404040404040' }
   ],
   overwhelmed: [
-    { name: 'Binaural Brainwave', url: 'https://mynoise.net/NoiseMachines/binauralBrainwaveGenerator.php?l=40404040404040404040' }
+    { name: 'Healing Water', url: 'https://mynoise.net/NoiseMachines/healingWaterSoundscapeGenerator.php' },
+    { name: 'Binaural Harmonics @ 8hz', url: 'https://mynoise.net/NoiseMachines/pureBinauralBrainwaveGenerator.php' },
+    { name: 'Twin Black Lodge', url: 'https://mynoise.net/NoiseMachines/twinBlackLodgesSoundscapeGenerator.php' }
   ],
   guilt: [
     { name: 'Healing Water', url: 'https://mynoise.net/NoiseMachines/healingWaterSoundscapeGenerator.php?l=40404040404040404040' }
@@ -210,7 +212,7 @@ export const AudioExperience = ({ selectedMood, isVisible, audioType: initialAud
         <div className="flex items-center gap-2">
           <Headphones className="h-5 w-5 text-primary" />
           <h4 className="font-medium text-foreground">
-            Audio Experience: {moodLabels[selectedMood as keyof typeof moodLabels]}
+            {moodLabels[selectedMood as keyof typeof moodLabels]}
           </h4>
         </div>
 

@@ -9,7 +9,7 @@ interface BeginJourneyDialogProps {
   onOpenChange: (open: boolean) => void;
   onComplete: () => void;
   shouldAskIntention?: boolean;
-  onIntentionSaved?: () => void;
+  onIntentionSaved?: (content: string) => Promise<void>;
 }
 
 interface MoodOption {
@@ -32,11 +32,13 @@ export const BeginJourneyDialog = ({ open, onOpenChange, onComplete, shouldAskIn
   const [intention, setIntention] = useState('');
   const [selectedMood, setSelectedMood] = useState('');
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (step === 'welcome') {
       setStep(shouldAskIntention ? 'intention' : 'mood');
     } else if (step === 'intention') {
-      onIntentionSaved?.();
+      if (onIntentionSaved && intention.trim()) {
+        await onIntentionSaved(intention.trim());
+      }
       setStep('mood');
     } else {
       // Complete the journey
