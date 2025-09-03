@@ -129,7 +129,12 @@ export const SelfWorthExercise = ({ onComplete }: { onComplete?: () => void }) =
     }
   };
 
-  const nextStep = () => {
+  const nextStep = async () => {
+    // Save response if there's one and it's required
+    if (currentStepData.responseRequired && currentInput.trim()) {
+      await addResponse();
+    }
+    
     if (currentStep < steps.length - 1) {
       setCurrentStep(currentStep + 1);
     } else {
@@ -214,7 +219,7 @@ export const SelfWorthExercise = ({ onComplete }: { onComplete?: () => void }) =
     setShowKeepDialog(false);
     toast({
       title: "Recording Saved",
-      description: "Your voice memo has been saved for 1 year.",
+      description: "Your voice memo is kept",
     });
     resetRecordingState();
   };
@@ -238,7 +243,7 @@ export const SelfWorthExercise = ({ onComplete }: { onComplete?: () => void }) =
   const currentStepData = steps[currentStep];
   const canProceed = () => {
     if (currentStepData.responseRequired) {
-      return currentInput.trim().length > 0 || responses.length > currentStep - 1;
+      return currentInput.trim().length > 0;
     }
     return true;
   };
@@ -280,15 +285,6 @@ export const SelfWorthExercise = ({ onComplete }: { onComplete?: () => void }) =
                 className="min-h-[100px] resize-none"
               />
               
-              {currentInput.trim() && (
-                <Button
-                  onClick={addResponse}
-                  size="sm"
-                  className="w-full"
-                >
-                  Add Response
-                </Button>
-              )}
 
               {/* Voice Recording */}
               <div className="flex items-center justify-center gap-3 pt-2 border-t border-muted/40">

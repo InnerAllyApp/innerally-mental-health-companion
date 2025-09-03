@@ -89,20 +89,14 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
     },
     { 
       title: "3 Things You Touch", 
-      content: "Focus on 3 different areas: your chest, stomach, or shoulders. Touch the area that you feel the tightness in and breathe into the sensations. For the area you touched, notice and record the sensation to help you turn inward and regulate.",
+      content: "Focus on 3 different areas: your chest, stomach, or shoulders. Touch the area that you feel the tightness in and breathe into the sensations. For the area you touched, notice and record the sensation to help you regulate.",
       icon: <Hand className="h-5 w-5" />,
       responseType: 'touch_areas',
       hasSensations: true
     },
     { 
-      title: "Record Sensations", 
-      content: "For the area you touched, notice and record the sensation to help you turn inward and regulate.",
-      icon: <Zap className="h-5 w-5" />,
-      isSensationStep: true
-    },
-    { 
       title: "Write out your observation", 
-      content: "Practice box breathing (inhale 4 seconds, hold 4 seconds, exhale 4 seconds, hold 4 seconds; repeat 3x) into that area and stay present with the sensation, notice it until you feel your body becomes lighter. Now, describe 2 different smells",
+      content: "Practice box breathing (inhale 4 seconds, hold 4 seconds, exhale 4 seconds, hold 4 seconds; repeat 3x) into that area and stay present with the sensation, notice it until you feel your body becomes lighter. Now, describe 2 different smells.",
       icon: <Heart className="h-5 w-5" />,
       responseType: 'smell',
       placeholder: "Describe what you smell..."
@@ -390,14 +384,14 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
         .update({ 
           keep_recording: true, 
           completed_at: new Date().toISOString(),
-          auto_delete_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() // 24 hours from now
+          auto_delete_at: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString() // 1 year from now
         })
         .eq('id', voiceMemoSessionId);
 
       setShowKeepDialog(false);
       toast({
         title: "Recording Saved",
-        description: "Your voice memo has been saved for 24 hours.",
+        description: "Your voice memo is kept",
       });
       
       resetRecordingState();
@@ -461,7 +455,7 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
   };
 
   const canProceed = () => {
-    if (currentStepData.isSensationStep) return canProceedFromSensationStep();
+    if (currentStepData.hasSensations) return canProceedFromSensationStep();
     if (currentStepData.responseType) return canProceedFromResponseStep();
     return true;
   };
@@ -578,7 +572,7 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
         )}
 
         {/* Touch Sensations Step */}
-        {currentStepData.isSensationStep && (
+        {currentStepData.hasSensations && (
           <div className="bg-muted/20 p-4 rounded-lg border border-muted/40 space-y-4">
             <p className="text-sm font-medium text-foreground">
               Record Sensations ({touchSensations.length} / 1)
