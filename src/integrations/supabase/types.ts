@@ -218,6 +218,36 @@ export type Database = {
         }
         Relationships: []
       }
+      self_worth_sessions: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          expires_at: string | null
+          id: string
+          session_data: Json | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          session_data?: Json | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          session_data?: Json | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_sessions: {
         Row: {
           created_at: string
@@ -373,6 +403,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      cleanup_expired_self_worth_sessions: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       cleanup_expired_voice_memo_grounding_sessions: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -390,6 +424,10 @@ export type Database = {
         Returns: undefined
       }
       cleanup_old_grounding_sessions: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_old_self_worth_sessions: {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }

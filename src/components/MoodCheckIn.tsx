@@ -6,6 +6,7 @@ import { AudioExperience } from './AudioExperience';
 import { GroundingPractice } from './GroundingPractice';
 import { QuickPractices } from './QuickPractices';
 import { AngerProcessing } from './AngerProcessing';
+import { SelfWorthExercise } from './SelfWorthExercise';
 
 interface MoodOption {
   emoji: string;
@@ -67,7 +68,9 @@ const pathways: Pathway[] = [
 
 // Crisis moods that trigger immediate support resources
 const crisisMoods = ['crisis'];
-const concerningMoods = ['sad', 'overwhelmed', 'anxious', 'guilt', 'shame'];
+const concerningMoods = ['guilt', 'shame'];
+const supportMoods = ['angry']; // Moods that get "You're Not Alone" message
+const noMessageMoods = ['sad', 'anxious', 'overwhelmed']; // Moods with no message
 
 interface MoodCheckInProps {
   isFrequentUser?: boolean;
@@ -79,7 +82,7 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [showCrisisGrounding, setShowCrisisGrounding] = useState(false);
   const [showRegulationChoice, setShowRegulationChoice] = useState(false);
-  const [selectedRegulation, setSelectedRegulation] = useState<'audio' | 'practices' | 'anger-processing' | null>(null);
+  const [selectedRegulation, setSelectedRegulation] = useState<'audio' | 'practices' | 'anger-processing' | 'self-worth' | null>(null);
   const [audioType, setAudioType] = useState<'binaural' | 'soundscape'>('binaural');
   
   const isCrisisMood = selectedMood && crisisMoods.includes(selectedMood);
@@ -101,7 +104,6 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
         // Show regulation choice for regulate pathway
         setShowRegulationChoice(true);
       }
-      // Here you would typically save to your data store
     }
   };
 
@@ -111,7 +113,7 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
     console.log('Selected practice:', practiceType);
   };
 
-  const handleRegulationChoice = (type: 'audio' | 'practices' | 'anger-processing', musicType?: 'binaural' | 'soundscape') => {
+  const handleRegulationChoice = (type: 'audio' | 'practices' | 'anger-processing' | 'self-worth', musicType?: 'binaural' | 'soundscape') => {
     console.log('🎯 Regulation choice made:', { type, musicType, selectedMood });
     console.log('🔍 Current state before update:', { selectedRegulation, isSubmitted, showRegulationChoice });
     setSelectedRegulation(type);
@@ -210,7 +212,7 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
 
                 {/* Self-Worth Exercise for non-angry moods */}
                 <Button
-                  onClick={() => handleRegulationChoice('practices')}
+                  onClick={() => handleRegulationChoice('self-worth')}
                   variant="outline"
                   className="w-full p-3 sm:p-4 h-auto text-left border-[hsl(var(--regulate-primary)_/_0.3)] hover:bg-[hsl(var(--regulate-primary)_/_0.1)]"
                 >
@@ -317,24 +319,21 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
     if (selectedRegulation === 'practices') {
       return (
         <div className="space-y-4">
-          <Card className="p-4 bg-gradient-to-br from-success/5 to-success/10 border-success/30">
-            <div className="text-center space-y-2">
-              <div className="text-xl">⏱️</div>
-              <h3 className="font-semibold text-success-foreground">Quick Practices Ready</h3>
-              <p className="text-sm text-success-foreground/80">
-                Guided practices are available to help you regulate your emotions
-              </p>
-            </div>
-          </Card>
-          <QuickPractices />
-          <Button 
-            variant="outline" 
-            size="sm"
-            onClick={resetToPathwaySelection}
-            className="w-full border-success/50 text-success hover:bg-success/10"
-          >
-            ← Start over
-          </Button>
+          <GroundingPractice onComplete={() => {
+            setIsSubmitted(false);
+            resetToPathwaySelection();
+          }} />
+        </div>
+      );
+    }
+
+    if (selectedRegulation === 'self-worth') {
+      return (
+        <div className="space-y-4">
+          <SelfWorthExercise onComplete={() => {
+            setIsSubmitted(false);
+            resetToPathwaySelection();
+          }} />
         </div>
       );
     }
@@ -475,8 +474,8 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
           </Alert>
         )}
 
-        {/* Concerning Mood Support */}
-        {isConcerningMood && !isCrisisMood && (
+        {/* Concerning Mood Support - Only guilt & shame get hotline */}
+        {selectedMood && concerningMoods.includes(selectedMood) && (
           <Alert className="border-amber-500/50 bg-amber-50/50 dark:bg-amber-950/20">
             <AlertTitle className="text-amber-700 dark:text-amber-400 font-semibold mb-2">
               💛 You're Not Alone
@@ -488,6 +487,18 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
               <p className="text-sm">
                 Consider reaching out to: 📞 988 (Crisis Lifeline) • 💬 741741 (Crisis Text Line)
               </p>
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {/* Support Message - angry gets simplified message */}
+        {selectedMood && supportMoods.includes(selectedMood) && (
+          <Alert className="border-amber-500/50 bg-amber-50/50 dark:bg-amber-950/20">
+            <AlertTitle className="text-amber-700 dark:text-amber-400 font-semibold mb-2">
+              You're Not Alone
+            </AlertTitle>
+            <AlertDescription className="text-amber-700/90 dark:text-amber-300/90">
+              It's okay to not feel okay. Your feelings are valid, and support is available.
             </AlertDescription>
           </Alert>
         )}
@@ -510,7 +521,7 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
                   : 'bg-[hsl(var(--regulate-primary))] hover:bg-[hsl(var(--regulate-primary)_/_0.9)] text-white'
               }`}
             >
-              {selectedPathway === 'nurture' ? 'Start Nurturing' : 'Begin Processing'}
+              Continue
             </Button>
           )}
         </div>

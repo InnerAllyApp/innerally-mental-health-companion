@@ -25,10 +25,10 @@ const TOUCH_AREAS = [
 ] as const;
 
 const SENSATION_OPTIONS = [
-  { key: 'heavyLight', options: ['heavy', 'light'] },
-  { key: 'tightLoose', options: ['tight', 'loose'] },
-  { key: 'hotCool', options: ['hot', 'cool'] },
-  { key: 'numbNeutral', options: ['numb', 'neutral'] }
+  { key: 'heavyLight', label: 'Heavy/Light:', options: ['heavy', 'light'] },
+  { key: 'tightLoose', label: 'Tight/Loose:', options: ['tight', 'loose'] },
+  { key: 'hotCool', label: 'Hot/Cool:', options: ['hot', 'cool'] },
+  { key: 'numbNeutral', label: 'Numb/Neutral:', options: ['numb', 'neutral'] }
 ] as const;
 
 export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) => {
@@ -89,28 +89,23 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
     },
     { 
       title: "3 Things You Touch", 
-      content: "Focus on 3 different areas: your chest, stomach, or shoulders. Touch the area that you feel the tightness in and breathe into the sensations.",
+      content: "Focus on 3 different areas: your chest, stomach, or shoulders. Touch the area that you feel the tightness in and breathe into the sensations. For the area you touched, notice and record the sensation to help you turn inward and regulate.",
       icon: <Hand className="h-5 w-5" />,
       responseType: 'touch_areas',
       hasSensations: true
     },
     { 
-      title: "Touch Sensations", 
-      content: "For the area you touched, notice: Is it heavy or light? Tight or loose? Hot or cool? Numb or neutral?",
+      title: "Record Sensations", 
+      content: "For the area you touched, notice and record the sensation to help you turn inward and regulate.",
       icon: <Zap className="h-5 w-5" />,
       isSensationStep: true
     },
     { 
-      title: "Strongest Sensation", 
-      content: "Choose the strongest sensation you felt and place your hand there. Take a deep breath into that area.",
+      title: "Write out your observation", 
+      content: "Practice box breathing (inhale 4 seconds, hold 4 seconds, exhale 4 seconds, hold 4 seconds; repeat 3x) into that area and stay present with the sensation, notice it until you feel your body becomes lighter. Now, describe 2 different smells",
       icon: <Heart className="h-5 w-5" />,
-      isStrongestSensation: true
-    },
-    { 
-      title: "2 Things You Smell", 
-      content: "Take a moment to notice 2 different smells around you.",
-      icon: <div className="text-lg">👃</div>,
-      responseType: 'smell'
+      responseType: 'smell',
+      placeholder: "Describe what you smell..."
     },
     { 
       title: "1 Thing You Taste", 
@@ -258,13 +253,6 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
   };
 
   const nextStep = () => {
-    const step = steps[currentStep];
-    
-    // Save data before moving to next step
-    if (step.isStrongestSensation) {
-      saveStrongestSensation();
-    }
-    
     if (currentStep < steps.length - 1) {
       setCurrentStep(currentStep + 1);
     } else {
@@ -472,13 +460,8 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
     return touchSensations.length >= 1;
   };
 
-  const canProceedFromStrongest = () => {
-    return strongestSensation.length > 0;
-  };
-
   const canProceed = () => {
     if (currentStepData.isSensationStep) return canProceedFromSensationStep();
-    if (currentStepData.isStrongestSensation) return canProceedFromStrongest();
     if (currentStepData.responseType) return canProceedFromResponseStep();
     return true;
   };
@@ -533,7 +516,7 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
               <Textarea
                 value={currentInput}
                 onChange={(e) => setCurrentInput(e.target.value)}
-                placeholder={`Describe what you ${currentStepData.responseType}...`}
+                placeholder={currentStepData.placeholder || `Describe what you ${currentStepData.responseType}...`}
                 className="min-h-[80px] resize-none"
               />
               <Button
@@ -622,8 +605,8 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
 
               {SENSATION_OPTIONS.map((option) => (
                 <div key={option.key}>
-                  <label className="text-sm font-medium mb-2 block capitalize">
-                    {option.key.replace(/([A-Z])/g, ' $1').toLowerCase()}:
+                  <label className="text-sm text-foreground mb-2 block">
+                    {option.label}
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     {option.options.map((opt) => (
@@ -652,20 +635,6 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
           </div>
         )}
 
-        {/* Strongest Sensation Step */}
-        {currentStepData.isStrongestSensation && (
-          <div className="bg-muted/20 p-4 rounded-lg border border-muted/40 space-y-4">
-            <p className="text-sm font-medium text-foreground">
-              Choose Your Strongest Sensation:
-            </p>
-            <Textarea
-              value={strongestSensation}
-              onChange={(e) => setStrongestSensation(e.target.value)}
-              placeholder="Describe the strongest sensation you felt and where it was located..."
-              className="min-h-[80px] resize-none"
-            />
-          </div>
-        )}
 
         {/* Navigation */}
         <div className="flex gap-2">
