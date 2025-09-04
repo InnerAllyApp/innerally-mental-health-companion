@@ -59,7 +59,7 @@ const pathways: Pathway[] = [
     title: 'Process & Regulate',
     subtitle: 'Work through this feeling',
     icon: '⚖️',
-    description: 'Music, grounding exercises, and deeper support tools for emotional regulation',
+    description: 'Grounding exercises and deeper support tools for emotional regulation',
     moods: regulateMoods,
     gradient: 'bg-gradient-to-br from-[hsl(var(--regulate-primary)_/_0.1)] to-[hsl(var(--regulate-accent)_/_0.1)]',
     borderColor: 'border-[hsl(var(--regulate-primary)_/_0.3)]'
