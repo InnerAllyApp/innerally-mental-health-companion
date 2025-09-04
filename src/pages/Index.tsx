@@ -7,13 +7,32 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserSession } from '@/hooks/useUserSession';
-import { useIntentions } from '@/hooks/useIntentions';
+
 
 const Index = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const { sessionRow, isWithin24Hours } = useUserSession(user);
-  const { latestIntention } = useIntentions(user);
+  // Auto-generated Future You reminders (no stored intentions for now)
+  const futureYouReminders = [
+    "You're becoming someone who responds to challenges with wisdom and inner strength.",
+    "You're learning to trust your pace and honor your progress.",
+    "You're building resilience that helps you return to calm more quickly.",
+    "You're choosing compassion over criticism, especially with yourself.",
+    "You're practicing boundaries that protect your peace.",
+    "You're learning to soothe your nervous system with steady breaths.",
+    "You're turning setbacks into lessons that guide your next step.",
+    "You're strengthening the voice that believes in you.",
+    "You're allowing support to meet you where you are.",
+    "You're meeting discomfort with curiosity instead of fear.",
+    "You're showing up gently, even when it's hard.",
+    "You're creating safety inside by listening to your body.",
+    "You're becoming more grounded, centered, and steady each day.",
+    "You're honoring your needs and acting with quiet confidence."
+  ];
+  const today = new Date();
+  const idx = (today.getFullYear() + today.getMonth() + today.getDate()) % futureYouReminders.length;
+  const futureYouReminder = futureYouReminders[idx];
 
   useEffect(() => {
     if (!loading && !user) {
@@ -72,7 +91,7 @@ const Index = () => {
         <div className="grid md:grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
           <AffirmationCard 
             affirmation="I'm rewiring my brain with every conscious choice I make"
-            futureYou={latestIntention?.content || "You're becoming someone who responds to challenges with wisdom and inner strength."}
+            futureYou={futureYouReminder}
           />
           <MoodCheckIn isFrequentUser={isWithin24Hours} />
         </div>
