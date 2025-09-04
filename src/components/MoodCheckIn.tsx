@@ -377,32 +377,32 @@ export const MoodCheckIn = ({ isFrequentUser = false }: MoodCheckInProps) => {
             </p>
           </div>
 
-          <div className="grid gap-4">
+          <div className="space-y-4">
             {pathways.map((pathway) => (
               <Button
                 key={pathway.id}
                 onClick={() => handlePathwaySelect(pathway.id)}
                 variant="outline"
-                className={`p-4 sm:p-6 h-auto text-left ${pathway.gradient} ${pathway.borderColor} hover:scale-[1.02] transition-[var(--transition-healing)]`}
+                className={`w-full p-4 sm:p-6 h-auto text-left ${pathway.gradient} ${pathway.borderColor} hover:scale-[1.02] transition-[var(--transition-healing)] flex-shrink-0`}
               >
-                <div className="flex items-start gap-3 sm:gap-4 w-full">
-                  <div className="text-2xl sm:text-3xl shrink-0">{pathway.icon}</div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mb-2">
-                      <h4 className="text-base sm:text-lg font-semibold text-foreground">{pathway.title}</h4>
+                <div className="flex items-start gap-3 sm:gap-4 w-full min-h-0">
+                  <div className="text-2xl sm:text-3xl shrink-0 leading-none">{pathway.icon}</div>
+                  <div className="flex-1 min-w-0 space-y-2 sm:space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2">
+                      <h4 className="text-base sm:text-lg font-semibold text-foreground leading-tight">{pathway.title}</h4>
                       <span className="text-sm text-muted-foreground">— {pathway.subtitle}</span>
                     </div>
-                    <p className="text-sm text-muted-foreground mb-3 leading-relaxed">
+                    <p className="text-sm text-muted-foreground leading-relaxed">
                       {pathway.description}
                     </p>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-2 pt-1">
                       {pathway.moods.map((mood) => (
                         <span
                           key={mood.value}
-                          className="inline-flex items-center gap-1 text-xs bg-muted/30 px-2 py-1 rounded-full"
+                          className="inline-flex items-center gap-1.5 text-xs bg-muted/40 px-2.5 py-1 rounded-full shrink-0"
                         >
-                          <span>{mood.emoji}</span>
-                          <span className="hidden sm:inline">{mood.label}</span>
+                          <span className="text-xs">{mood.emoji}</span>
+                          <span className="hidden sm:inline text-xs">{mood.label}</span>
                         </span>
                       ))}
                     </div>
