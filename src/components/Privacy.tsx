@@ -26,17 +26,10 @@ export const Privacy = () => {
                 <Clock className="h-4 w-4 mt-0.5 text-primary" />
                 <p>
                   <strong>Voice recordings auto-delete after 5 minutes</strong> - 
-                  No audio data is stored permanently on our servers unless the user (you) decide to select to keep for your record. We will only keep all written and recorded responses up to 1 year.
+                  No audio data is stored permanently on our servers unless you (as a user) decide to keep for your record. We will keep all written and recorded responses up to 1 year before permanent deletion.
                 </p>
               </div>
               
-              <div className="flex items-start gap-2">
-                <Shield className="h-4 w-4 mt-0.5 text-primary" />
-                <p>
-                  <strong>No personal data stored permanently</strong> - 
-                  Your mood check-ins and preferences are kept locally on your device only.
-                </p>
-              </div>
               
               <div className="flex items-start gap-2">
                 <ExternalLink className="h-4 w-4 mt-0.5 text-primary" />
@@ -120,6 +113,10 @@ export const Privacy = () => {
           <div className="text-sm text-muted-foreground space-y-3">
             <p className="text-center">
               <strong className="text-foreground">InnerAlly is a wellness companion, not a replacement for professional mental health care.</strong>
+            </p>
+            
+            <p className="text-center italic text-muted-foreground">
+              Users must be 18+ or have parental consent
             </p>
             
             <p>

@@ -43,6 +43,9 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
   const [timerMinutes, setTimerMinutes] = useState(5);
   const [timerSeconds, setTimerSeconds] = useState(0);
   
+  // Track kept voice memos for each step
+  const [keptVoiceMemos, setKeptVoiceMemos] = useState<number[]>([]);
+  
   // Step responses
   const [seeResponses, setSeeResponses] = useState<string[]>([]);
   const [touchResponses, setTouchResponses] = useState<string[]>([]);
@@ -388,6 +391,9 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
         })
         .eq('id', voiceMemoSessionId);
 
+      // Add current step to kept voice memos
+      setKeptVoiceMemos(prev => [...prev, currentStep]);
+
       setShowKeepDialog(false);
       toast({
         title: "Recording Saved",
@@ -437,13 +443,17 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
 
   const currentStepData = steps[currentStep];
   const canProceedFromResponseStep = () => {
+    // Check if user has a kept voice memo for this step
+    if (keptVoiceMemos.includes(currentStep)) {
+      return true;
+    }
+    
     const step = steps[currentStep];
     if (!step.responseType) return true;
     
     switch (step.responseType) {
       case 'see': return seeResponses.length >= 5;
       case 'touch': return touchResponses.length >= 4;
-      case 'touch_areas': return touchAreaResponses.length >= 1;
       case 'smell': return smellResponses.length >= 2;
       case 'taste': return tasteResponses.length >= 1;
       default: return true;
@@ -451,6 +461,10 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
   };
 
   const canProceedFromSensationStep = () => {
+    // Check if user has a kept voice memo for this step
+    if (keptVoiceMemos.includes(currentStep)) {
+      return true;
+    }
     return touchSensations.length >= 1;
   };
 
@@ -486,21 +500,19 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
           </p>
         </div>
 
-        {/* Response Collection */}
-        {currentStepData.responseType && (
+        {/* Response Collection - NOT for touch sensations step */}
+        {currentStepData.responseType && !currentStepData.hasSensations && (
           <div className="bg-muted/20 p-4 rounded-lg border border-muted/40 space-y-4">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium text-foreground">
                 Your Responses ({
                   currentStepData.responseType === 'see' ? seeResponses.length :
                   currentStepData.responseType === 'touch' ? touchResponses.length :
-                  currentStepData.responseType === 'touch_areas' ? touchAreaResponses.length :
                   currentStepData.responseType === 'smell' ? smellResponses.length :
                   tasteResponses.length
                 } / {
                   currentStepData.responseType === 'see' ? 5 :
                   currentStepData.responseType === 'touch' ? 4 :
-                  currentStepData.responseType === 'touch_areas' ? 1 :
                   currentStepData.responseType === 'smell' ? 2 : 1
                 })
               </p>
@@ -536,6 +548,53 @@ export const GroundingPractice = ({ onComplete }: { onComplete?: () => void }) =
                   onClick={isRecording ? stopRecording : startRecording}
                   variant={isRecording ? "destructive" : "outline"}
                   size="sm"
+                  className="w-full"
+                >
+                  {isRecording ? (
+                    <>
+                      <MicOff className="h-4 w-4 mr-2" />
+                      Stop Recording
+                    </>
+                  ) : (
+                    <>
+                      <Mic className="h-4 w-4 mr-2" />
+                      Record Response
+                    </>
+                  )}
+                </Button>
+              ) : (
+                <div className="space-y-2">
+                  <Button
+                    onClick={playRecording}
+                    disabled={isPlaying}
+                    variant="outline"
+                    size="sm"
+                    className="w-full"
+                  >
+                    <Play className="h-4 w-4 mr-2" />
+                    {isPlaying ? 'Playing...' : 'Play Recording'}
+                  </Button>
+                  <div className="text-xs text-center text-muted-foreground">
+                    Recording saved. Decision required in 5 minutes.
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Voice Recording for Touch Sensations Step Only */}
+        {currentStepData.hasSensations && (
+          <div className="bg-muted/20 p-4 rounded-lg border border-muted/40 space-y-4">
+            <p className="text-xs text-muted-foreground mb-2">
+              Record a voice memo for this step (optional)
+            </p>
+            <div className="flex items-center justify-center">
+              {!hasRecording ? (
+                <Button
+                  onClick={isRecording ? stopRecording : startRecording}
+                  size="sm"
+                  variant={isRecording ? "destructive" : "outline"}
                   className="w-full"
                 >
                   {isRecording ? (
