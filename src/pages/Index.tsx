@@ -72,7 +72,7 @@ const Index = () => {
         <div className="grid md:grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
           <AffirmationCard 
             affirmation="I'm rewiring my brain with every conscious choice I make"
-            futureYou={latestIntention?.content || "You're becoming someone who trusts their intuition and acts with confidence."}
+            futureYou={latestIntention?.content || "You're becoming someone who responds to challenges with wisdom and inner strength."}
           />
           <MoodCheckIn isFrequentUser={isWithin24Hours} />
         </div>

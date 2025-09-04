@@ -22,6 +22,7 @@ export const SelfWorthExercise = ({ onComplete }: { onComplete?: () => void }) =
   // Step responses
   const [responses, setResponses] = useState<string[]>([]);
   const [currentInput, setCurrentInput] = useState('');
+  const [keptVoiceMemos, setKeptVoiceMemos] = useState<number[]>([]);
 
   const mediaRecorder = useRef<MediaRecorder | null>(null);
   const audioChunks = useRef<Blob[]>([]);
@@ -217,6 +218,7 @@ export const SelfWorthExercise = ({ onComplete }: { onComplete?: () => void }) =
 
   const handleKeepRecording = () => {
     setShowKeepDialog(false);
+    setKeptVoiceMemos(prev => [...prev, currentStep]);
     toast({
       title: "Recording Saved",
       description: "Your voice memo is kept",
@@ -243,7 +245,7 @@ export const SelfWorthExercise = ({ onComplete }: { onComplete?: () => void }) =
   const currentStepData = steps[currentStep];
   const canProceed = () => {
     if (currentStepData.responseRequired) {
-      return currentInput.trim().length > 0;
+      return currentInput.trim().length > 0 || keptVoiceMemos.includes(currentStep);
     }
     return true;
   };
