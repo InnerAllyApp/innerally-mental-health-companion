@@ -391,50 +391,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      cleanup_expired_accomplishments: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      cleanup_expired_anger_responses: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      cleanup_expired_grounding_sessions: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      cleanup_expired_self_worth_sessions: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
+      cleanup_expired_accomplishments: { Args: never; Returns: undefined }
+      cleanup_expired_anger_responses: { Args: never; Returns: undefined }
+      cleanup_expired_grounding_sessions: { Args: never; Returns: undefined }
+      cleanup_expired_self_worth_sessions: { Args: never; Returns: undefined }
       cleanup_expired_voice_memo_grounding_sessions: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: undefined
       }
-      cleanup_expired_voice_memos: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      cleanup_old_accomplishments: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      cleanup_old_anger_responses: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      cleanup_old_grounding_sessions: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      cleanup_old_self_worth_sessions: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      delete_expired_recordings: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
+      cleanup_expired_voice_memos: { Args: never; Returns: undefined }
+      cleanup_old_accomplishments: { Args: never; Returns: undefined }
+      cleanup_old_anger_responses: { Args: never; Returns: undefined }
+      cleanup_old_grounding_sessions: { Args: never; Returns: undefined }
+      cleanup_old_self_worth_sessions: { Args: never; Returns: undefined }
+      delete_expired_recordings: { Args: never; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
