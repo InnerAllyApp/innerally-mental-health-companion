@@ -1,0 +1,43 @@
+import { useState } from 'react';
+import { useSession } from '@/contexts/SessionContext';
+import { IdentityMessage } from '@/components/integrate/IdentityMessage';
+import { SelfAssessment } from '@/components/integrate/SelfAssessment';
+import { SuccessPath } from '@/components/integrate/SuccessPath';
+import { SupportPath } from '@/components/integrate/SupportPath';
+
+type IntegrateStep = 'identity' | 'assessment' | 'result';
+
+const Integrate = () => {
+  const [step, setStep] = useState<IntegrateStep>('identity');
+  const [rating, setRating] = useState<number>(0);
+  const { session, logEvent } = useSession();
+
+  const pathwayType = session.pathwayType ?? 'soothe';
+
+  const handleIdentityComplete = () => {
+    setStep('assessment');
+  };
+
+  const handleRate = async (r: number) => {
+    setRating(r);
+    await logEvent('integrate_rating_submitted', { outcome_rating: r });
+    setStep('result');
+  };
+
+  if (step === 'identity') {
+    return <IdentityMessage pathwayType={pathwayType} onComplete={handleIdentityComplete} />;
+  }
+
+  if (step === 'assessment') {
+    return <SelfAssessment onRate={handleRate} />;
+  }
+
+  // Rating 8-10 = Success, 1-7 = Support
+  if (rating >= 8) {
+    return <SuccessPath rating={rating} />;
+  }
+
+  return <SupportPath rating={rating} />;
+};
+
+export default Integrate;

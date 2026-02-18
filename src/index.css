@@ -144,3 +144,46 @@ All colors MUST be HSL for consistent theming.
     @apply bg-background text-foreground;
   }
 }
+
+/* InnerAlly V1: Soundscape animations */
+@keyframes rain-drop {
+  0% { transform: translateY(-10px); opacity: 0; }
+  10% { opacity: 0.6; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}
+
+@keyframes lightning {
+  0%, 94%, 100% { background: transparent; }
+  95% { background: rgba(200, 220, 255, 0.15); }
+  96% { background: transparent; }
+  97% { background: rgba(200, 220, 255, 0.08); }
+}
+
+@keyframes wind-streak {
+  0% { transform: translateX(-200px); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateX(100vw); opacity: 0; }
+}
+
+@keyframes bird-fly {
+  0% { transform: translateX(-50px) translateY(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateX(100vw) translateY(-30px); opacity: 0; }
+}
+
+.animate-rain-drop {
+  animation: rain-drop linear infinite;
+}
+
+.animate-lightning {
+  animation: lightning 8s ease-in-out infinite;
+}
+
+.animate-wind-streak {
+  animation: wind-streak 4s linear infinite;
+}
+
+.animate-bird-fly {
+  animation: bird-fly 10s linear infinite;
+}
