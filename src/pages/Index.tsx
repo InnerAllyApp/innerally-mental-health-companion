@@ -1,47 +1,19 @@
-import { HeroSection } from '@/components/HeroSection';
-import { AffirmationCard } from '@/components/AffirmationCard';
-import { MoodCheckIn } from '@/components/MoodCheckIn';
-import { VisionBoard } from '@/components/VisionBoard';
-import { AuthButton } from '@/components/AuthButton';
 import { Link, useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { useUserSession } from '@/hooks/useUserSession';
-
+import { AuthButton } from '@/components/AuthButton';
+import { Button } from '@/components/ui/button';
 
 const Index = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
-  const { sessionRow, isWithin24Hours } = useUserSession(user);
-  // Auto-generated Future You reminders (no stored intentions for now)
-  const futureYouReminders = [
-    "You're becoming someone who responds to challenges with wisdom and inner strength.",
-    "You're learning to trust your pace and honor your progress.",
-    "You're building resilience that helps you return to calm more quickly.",
-    "You're choosing compassion over criticism, especially with yourself.",
-    "You're practicing boundaries that protect your peace.",
-    "You're learning to soothe your nervous system with steady breaths.",
-    "You're turning setbacks into lessons that guide your next step.",
-    "You're strengthening the voice that believes in you.",
-    "You're allowing support to meet you where you are.",
-    "You're meeting discomfort with curiosity instead of fear.",
-    "You're showing up gently, even when it's hard.",
-    "You're creating safety inside by listening to your body.",
-    "You're becoming more grounded, centered, and steady each day.",
-    "You're honoring your needs and acting with quiet confidence."
-  ];
-  const today = new Date();
-  const idx = (today.getFullYear() + today.getMonth() + today.getDate()) % futureYouReminders.length;
-  const futureYouReminder = futureYouReminders[idx];
 
   useEffect(() => {
     if (!loading && !user) {
-      // User is not authenticated, redirect to auth
       navigate('/auth');
     }
   }, [user, loading, navigate]);
 
-  // Show loading while checking auth
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-background via-primary/5 to-accent/10 flex items-center justify-center">
@@ -53,66 +25,67 @@ const Index = () => {
     );
   }
 
-  // Don't render main content if user is not authenticated
-  if (!user) {
-    return null;
-  }
+  if (!user) return null;
 
   return (
-    <div 
-      className="min-h-screen bg-gradient-to-br from-background via-primary/5 to-accent/10"
-      style={{
-        backgroundImage: `url('/lovable-uploads/e05fea0b-5e24-4a43-a814-e25361e7f34f.png')`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundBlendMode: 'overlay'
-      }}
-    >
-      <div className="bg-background/80 backdrop-blur-sm min-h-screen">
-        <nav className="p-6 flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-foreground">InnerAlly</h1>
-          <div className="flex items-center gap-4">
-            <Link 
-              to="/privacy" 
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Privacy
-            </Link>
-            <AuthButton />
+    <div className="min-h-screen bg-gradient-to-br from-background via-primary/5 to-accent/10">
+      <nav className="p-6 flex justify-between items-center">
+        <h1 className="text-2xl font-bold text-foreground">InnerAlly</h1>
+        <div className="flex items-center gap-4">
+          <Link 
+            to="/privacy" 
+            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            Privacy
+          </Link>
+          <AuthButton />
+        </div>
+      </nav>
+
+      {/* Hero */}
+      <section className="flex flex-col items-center justify-center px-6 py-16 text-center">
+        <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-4 leading-tight max-w-lg">
+          What does your body need{' '}
+          <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+            right now?
+          </span>
+        </h2>
+        <p className="text-muted-foreground mb-8 max-w-md text-lg">
+          Two quick questions. One matched pathway. 
+          Feel better in under 20 minutes.
+        </p>
+        <Button 
+          size="lg" 
+          onClick={() => navigate('/select-body')}
+          className="text-lg px-10 py-6 rounded-2xl shadow-lg hover:shadow-xl transition-all"
+        >
+          Begin
+        </Button>
+        <p className="mt-4 text-xs text-muted-foreground">
+          *Not a replacement for professional mental health care
+        </p>
+      </section>
+
+      {/* How it works */}
+      <section className="max-w-2xl mx-auto px-6 pb-16">
+        <div className="grid grid-cols-3 gap-4 text-center">
+          <div className="bg-card rounded-2xl p-4 border border-border/50">
+            <div className="text-2xl mb-2">🫁</div>
+            <h3 className="font-semibold text-foreground text-sm mb-1">Where do you feel it?</h3>
+            <p className="text-xs text-muted-foreground">Tap your body location</p>
           </div>
-        </nav>
-      
-      {/* Hero Section */}
-      <HeroSection />
-
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-12 space-y-4 sm:space-y-8">
-        {/* Daily Focus Row */}
-        <div className="grid md:grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
-          <AffirmationCard 
-            affirmation="I'm rewiring my brain with every conscious choice I make"
-            futureYou={futureYouReminder}
-          />
-          <MoodCheckIn isFrequentUser={isWithin24Hours} />
+          <div className="bg-card rounded-2xl p-4 border border-border/50">
+            <div className="text-2xl mb-2">⚡</div>
+            <h3 className="font-semibold text-foreground text-sm mb-1">What's your energy?</h3>
+            <p className="text-xs text-muted-foreground">Choose your state</p>
+          </div>
+          <div className="bg-card rounded-2xl p-4 border border-border/50">
+            <div className="text-2xl mb-2">🌊</div>
+            <h3 className="font-semibold text-foreground text-sm mb-1">Matched pathway</h3>
+            <p className="text-xs text-muted-foreground">~17 min guided</p>
+          </div>
         </div>
-
-        {/* Growth & Practice Row */}
-        <div className="grid lg:grid-cols-1 gap-8">
-          <VisionBoard />
-        </div>
-
-        {/* Daily Reflection Section */}
-        <div className="bg-card rounded-2xl p-4 sm:p-6 lg:p-8 border border-border/50 shadow-[var(--shadow-gentle)] text-center">
-          <h2 className="text-lg sm:text-xl lg:text-2xl font-semibold text-foreground mb-3 sm:mb-4">
-            "Every small step forward is rewiring your brain for healing"
-          </h2>
-          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto">
-            Your journey of transformation happens one conscious moment at a time. 
-            You're already becoming the person you're meant to be.
-          </p>
-        </div>
-      </div>
-      </div>
+      </section>
     </div>
   );
 };
