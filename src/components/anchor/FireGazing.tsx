@@ -14,7 +14,7 @@ export const FireGazing = ({ onComplete, durationSeconds = 180 }: FireGazingProp
 
   // Fade out instruction text after 3 seconds
   useEffect(() => {
-    const timer = setTimeout(() => setShowText(false), 3000);
+    const timer = setTimeout(() => setShowText(false), 6500);
     return () => clearTimeout(timer);
   }, []);
 
@@ -40,7 +40,7 @@ export const FireGazing = ({ onComplete, durationSeconds = 180 }: FireGazingProp
 
     const particles: Particle[] = [];
     const CYCLE_MS = 5000; // 5-second breathing cycle
-    let startTime = Date.now();
+    const startTime = Date.now();
 
     function spawnParticle() {
       const elapsed = Date.now() - startTime;
@@ -198,7 +198,9 @@ export const FireGazing = ({ onComplete, durationSeconds = 180 }: FireGazingProp
 
       {/* Instruction text - fades out */}
       <div className={`absolute bottom-20 text-center transition-opacity duration-1000 ${showText ? 'opacity-100' : 'opacity-0'}`}>
-        <p className="text-white/80 text-lg font-light tracking-wide">Just watch the fire.</p>
+        <p className="text-white/80 text-lg font-light tracking-wide px-6">
+          Focus in watching a glowing fire. Do your best to sync your breathe with the movement of the glimering lights from the fire.
+        </p>
       </div>
     </div>
   );

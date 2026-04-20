@@ -9,6 +9,8 @@ export const PathwaySuggestion = () => {
   const { session, startSession, logEvent } = useSession();
   const [showAll, setShowAll] = useState(false);
   const [starting, setStarting] = useState(false);
+  const [showSootheOverview, setShowSootheOverview] = useState(false);
+  const [pendingPathway, setPendingPathway] = useState<PathwayType | null>(null);
 
   const suggestedPathway = session.bodyLocation && session.energyLevel
     ? selectPathway(session.bodyLocation, session.energyLevel)
@@ -23,8 +25,15 @@ export const PathwaySuggestion = () => {
 
   const handleStart = async (pathway: PathwayType) => {
     const cfg = pathwayConfigs[pathway];
+    // For SOOTHE, show the requested overview popup before actually starting.
+    if (pathway === 'soothe') {
+      setPendingPathway(pathway);
+      setShowSootheOverview(true);
+      return;
+    }
+
     setStarting(true);
-    
+
     await logEvent('pathway_suggested', {
       pathway_type: pathway,
       body_location: session.bodyLocation,
@@ -33,7 +42,27 @@ export const PathwaySuggestion = () => {
 
     await startSession(pathway, cfg.anchorMethod, cfg.engageActivity);
     await logEvent('pathway_started', { pathway_type: pathway });
-    
+
+    navigate('/anchor');
+  };
+
+  const handleConfirmSootheStart = async () => {
+    if (!pendingPathway) return;
+    const pathway = pendingPathway;
+    const cfg = pathwayConfigs[pathway];
+    setStarting(true);
+    setShowSootheOverview(false);
+    setPendingPathway(null);
+
+    await logEvent('pathway_suggested', {
+      pathway_type: pathway,
+      body_location: session.bodyLocation,
+      energy_level: session.energyLevel,
+    });
+
+    await startSession(pathway, cfg.anchorMethod, cfg.engageActivity);
+    await logEvent('pathway_started', { pathway_type: pathway });
+
     navigate('/anchor');
   };
 
@@ -133,6 +162,42 @@ export const PathwaySuggestion = () => {
                 )}
               </button>
             ))}
+        </div>
+      )}
+
+      {/* SOOTHE overview popup (requested) */}
+      {showSootheOverview && (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-6">
+          <div className="bg-card rounded-2xl p-6 max-w-md w-full shadow-xl border border-border/50">
+            <h3 className="text-lg font-semibold text-foreground mb-2">Before you begin SOOTHE</h3>
+            <p className="text-sm text-muted-foreground mb-4">
+              During your journey, you will be asked to go through 3 exercises to help you regulate back to calm state:
+            </p>
+            <ol className="text-sm text-foreground/90 list-decimal list-inside space-y-1 mb-6">
+              <li>Anchor: observing glimering lights of fire</li>
+              <li>Engage: build out an environment simulation through layered soundscape</li>
+              <li>Integrate: Express situation in a factual way as much as possible with the feelings</li>
+            </ol>
+            <div className="flex gap-3">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => {
+                  setShowSootheOverview(false);
+                  setPendingPathway(null);
+                }}
+              >
+                Not yet
+              </Button>
+              <Button
+                className="flex-1"
+                onClick={handleConfirmSootheStart}
+                disabled={starting}
+              >
+                {starting ? 'Starting...' : 'Start SOOTHE'}
+              </Button>
+            </div>
+          </div>
         </div>
       )}
 

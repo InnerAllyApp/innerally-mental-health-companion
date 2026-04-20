@@ -4,8 +4,9 @@ import { IdentityMessage } from '@/components/integrate/IdentityMessage';
 import { SelfAssessment } from '@/components/integrate/SelfAssessment';
 import { SuccessPath } from '@/components/integrate/SuccessPath';
 import { SupportPath } from '@/components/integrate/SupportPath';
+import { NvcPrompt } from '@/components/integrate/NvcPrompt';
 
-type IntegrateStep = 'identity' | 'assessment' | 'result';
+type IntegrateStep = 'identity' | 'assessment' | 'nvc' | 'result';
 
 const Integrate = () => {
   const [step, setStep] = useState<IntegrateStep>('identity');
@@ -21,7 +22,7 @@ const Integrate = () => {
   const handleRate = async (r: number) => {
     setRating(r);
     await logEvent('integrate_rating_submitted', { outcome_rating: r });
-    setStep('result');
+    setStep('nvc');
   };
 
   if (step === 'identity') {
@@ -30,6 +31,10 @@ const Integrate = () => {
 
   if (step === 'assessment') {
     return <SelfAssessment onRate={handleRate} />;
+  }
+
+  if (step === 'nvc') {
+    return <NvcPrompt rating={rating} onComplete={() => setStep('result')} />;
   }
 
   // Rating 8-10 = Success, 1-7 = Support
