@@ -16,15 +16,20 @@ export const SuccessPath = ({ rating }: SuccessPathProps) => {
   const [selectedWord, setSelectedWord] = useState<string | null>(null);
   const [showReinforcement, setShowReinforcement] = useState(false);
   const navigate = useNavigate();
-  const { completeSession, logEvent, resetSession } = useSession();
+  const { session, completeSession, logEvent, resetSession } = useSession();
 
   const handleWordSelect = async (word: string) => {
     setSelectedWord(word);
     await completeSession(rating, word);
     await logEvent('integrate_word_selected', { outcome_word: word });
+    const durationSeconds = session.startedAt
+      ? Math.round((Date.now() - session.startedAt) / 1000)
+      : undefined;
     await logEvent('session_completed', {
       outcome_rating: rating,
       outcome_word: word,
+      pathway_type: session.pathwayType,
+      duration_seconds: durationSeconds,
     });
     setTimeout(() => setShowReinforcement(true), 500);
   };

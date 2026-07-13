@@ -1,7 +1,14 @@
-import { createContext, useContext, useState, useCallback, useRef } from 'react';
+import { createContext, useContext, useState, useCallback, useRef, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import type { BodyLocation, EnergyLevel, PathwayType } from '@/lib/pathwayAlgorithm';
+import {
+  setCurrentSessionId,
+  setCurrentUserIdHash,
+  trackImmediate,
+  installFlushHandlers,
+} from '@/lib/analytics/track';
+import { hashUserId, clearIdentity } from '@/lib/analytics/identity';
 
 interface EngageChoice {
   minute: number;
@@ -43,7 +50,7 @@ interface SessionContextType {
   addEngageChoice: (choice: EngageChoice) => void;
   completeSession: (rating: number, word?: string) => Promise<void>;
   abandonSession: (reason: string) => Promise<void>;
-  logEvent: (eventName: string, properties?: Record<string, any>) => Promise<void>;
+  logEvent: (eventName: string, properties?: Record<string, unknown>) => Promise<void>;
   resetSession: () => void;
 }
 
@@ -54,6 +61,21 @@ export const SessionProvider = ({ children }: { children: React.ReactNode }) => 
   const { user } = useAuth();
   const sessionRef = useRef(session);
   sessionRef.current = session;
+
+  // Install flush handlers once on mount (retry queued events, flush on page hide/unload)
+  useEffect(() => {
+    installFlushHandlers();
+  }, []);
+
+  // Hash the user ID whenever auth state changes and push to the analytics module
+  useEffect(() => {
+    if (user) {
+      hashUserId(user.id).then(hash => setCurrentUserIdHash(hash));
+    } else {
+      setCurrentUserIdHash(null);
+      clearIdentity();
+    }
+  }, [user]);
 
   const setBodyLocation = useCallback((loc: BodyLocation) => {
     setSession(prev => ({ ...prev, bodyLocation: loc }));
@@ -73,7 +95,7 @@ export const SessionProvider = ({ children }: { children: React.ReactNode }) => 
 
     try {
       const { data, error } = await supabase
-        .from('sessions' as any)
+        .from('sessions' as any) // eslint-disable-line @typescript-eslint/no-explicit-any
         .insert({
           user_id: user.id,
           body_location: current.bodyLocation,
@@ -86,7 +108,7 @@ export const SessionProvider = ({ children }: { children: React.ReactNode }) => 
         .single();
 
       if (error) throw error;
-      const sessionId = (data as any).id;
+      const sessionId = (data as any).id; // eslint-disable-line @typescript-eslint/no-explicit-any
 
       setSession(prev => ({
         ...prev,
@@ -96,11 +118,10 @@ export const SessionProvider = ({ children }: { children: React.ReactNode }) => 
         engageActivity,
         startedAt: Date.now(),
       }));
-
+      setCurrentSessionId(sessionId);
       return sessionId;
     } catch (err) {
       console.error('Failed to start session:', err);
-      // Fallback: continue without persistence
       const fallbackId = crypto.randomUUID();
       setSession(prev => ({
         ...prev,
@@ -110,6 +131,7 @@ export const SessionProvider = ({ children }: { children: React.ReactNode }) => 
         engageActivity,
         startedAt: Date.now(),
       }));
+      setCurrentSessionId(fallbackId);
       return fallbackId;
     }
   }, [user]);
@@ -117,10 +139,9 @@ export const SessionProvider = ({ children }: { children: React.ReactNode }) => 
   const addEngageChoice = useCallback((choice: EngageChoice) => {
     setSession(prev => {
       const updated = [...prev.engageChoices, choice];
-      // Fire and forget DB update
       if (prev.sessionId && user) {
         supabase
-          .from('sessions' as any)
+          .from('sessions' as any) // eslint-disable-line @typescript-eslint/no-explicit-any
           .update({ engage_choices: updated })
           .eq('id', prev.sessionId)
           .then(() => {});
@@ -140,7 +161,7 @@ export const SessionProvider = ({ children }: { children: React.ReactNode }) => 
     if (current.sessionId && user) {
       try {
         await supabase
-          .from('sessions' as any)
+          .from('sessions' as any) // eslint-disable-line @typescript-eslint/no-explicit-any
           .update({
             outcome_rating: rating,
             outcome_word: word ?? null,
@@ -159,43 +180,31 @@ export const SessionProvider = ({ children }: { children: React.ReactNode }) => 
     if (current.sessionId && user) {
       try {
         await supabase
-          .from('sessions' as any)
+          .from('sessions' as any) // eslint-disable-line @typescript-eslint/no-explicit-any
           .update({ abandoned: true })
           .eq('id', current.sessionId);
-        
-        await supabase
-          .from('events' as any)
-          .insert({
-            user_id: user.id,
-            session_id: current.sessionId,
-            event_name: 'pathway_abandoned',
-            event_properties: { reason },
-          });
+
+        await trackImmediate('pathway_abandoned', { reason: reason as 'try_different' | 'take_break' | 'navigation' | 'interruption' });
       } catch (err) {
         console.error('Failed to abandon session:', err);
       }
     }
   }, [user]);
 
-  const logEvent = useCallback(async (eventName: string, properties: Record<string, any> = {}) => {
+  // logEvent kept for backward-compat with existing call sites.
+  // New instrumentation should import track() directly from @/lib/analytics/track.
+  const logEvent = useCallback(async (eventName: string, properties: Record<string, unknown> = {}) => {
     if (!user) return;
     try {
-      await supabase
-        .from('events' as any)
-        .insert({
-          user_id: user.id,
-          session_id: sessionRef.current.sessionId,
-          event_name: eventName,
-          event_properties: properties,
-        });
+      await trackImmediate(eventName as Parameters<typeof trackImmediate>[0], properties as any); // eslint-disable-line @typescript-eslint/no-explicit-any
     } catch (err) {
       console.error('Event logging failed:', err);
-      // Don't block user flow on analytics failure
     }
   }, [user]);
 
   const resetSession = useCallback(() => {
     setSession(initialState);
+    setCurrentSessionId(null);
   }, []);
 
   return (

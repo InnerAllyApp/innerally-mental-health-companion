@@ -1,0 +1,485 @@
+2026-04-19 | d8ebe38 | First Stage: Anchor
+ package-lock.json                                 | 118 +---------
+ src/components/anchor/FireGazing.tsx              |   8 +-
+ src/components/engage/LayeredSoundscapeSoothe.tsx | 274 +++++++++++++++++-----
+ src/components/selection/PathwaySuggestion.tsx    |  69 +++++-
+ src/pages/Integrate.tsx                           |   9 +-
+ 5 files changed, 291 insertions(+), 187 deletions(-)
+
+2026-02-18 | 97aeb55 | Implement Phase 1 SOOTHE Pathway
+2026-02-18 | 2790d99 | Changes
+ src/App.tsx                                       |  41 +-
+ src/components/AngerProcessing.tsx                | 484 --------------
+ src/components/AudioExperience.tsx                | 446 -------------
+ src/components/GroundingPractice.tsx              | 767 ----------------------
+ src/components/MoodCheckIn.tsx                    | 531 ---------------
+ src/components/QuickPractices.tsx                 | 635 ------------------
+ src/components/SelfWorthExercise.tsx              | 395 -----------
+ src/components/anchor/FireGazing.tsx              | 205 ++++++
+ src/components/engage/LayeredSoundscapeSoothe.tsx | 327 +++++++++
+ src/components/integrate/IdentityMessage.tsx      |  34 +
+ src/components/integrate/SelfAssessment.tsx       |  52 ++
+ src/components/integrate/SuccessPath.tsx          |  76 +++
+ src/components/integrate/SupportPath.tsx          | 116 ++++
+ src/components/selection/BodyLocationSelector.tsx | 109 +++
+ src/components/selection/EnergyLevelSelector.tsx  |  46 ++
+ src/components/selection/PathwaySuggestion.tsx    | 147 +++++
+ src/components/shared/ProgressIndicator.tsx       |  27 +
+ src/components/shared/Timer.tsx                   |  42 ++
+ src/contexts/SessionContext.tsx                   | 222 +++++++
+ src/index.css                                     |  43 ++
+ src/lib/pathwayAlgorithm.ts                       | 157 +++++
+ src/pages/Anchor.tsx                              |  22 +
+ src/pages/Engage.tsx                              |  21 +
+ src/pages/Index.tsx                               | 141 ++--
+ src/pages/Integrate.tsx                           |  43 ++
+ src/pages/SelectBody.tsx                          |   4 +
+ src/pages/SelectEnergy.tsx                        |   4 +
+ src/pages/Suggestion.tsx                          |   4 +
+ 28 files changed, 1786 insertions(+), 3355 deletions(-)
+
+2025-12-14 | a07d552 | Sync Database types
+2025-12-14 | 280a330 | Changes
+ src/integrations/supabase/types.ts | 52 ++++++++------------------------------
+ 1 file changed, 11 insertions(+), 41 deletions(-)
+
+2025-09-04 | 5400dff | Fix text responsiveness and wording
+ src/components/MoodCheckIn.tsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+2025-09-04 | 970d904 | Adjust pathway alignment
+ src/components/MoodCheckIn.tsx | 24 ++++++++++++------------
+ 1 file changed, 12 insertions(+), 12 deletions(-)
+
+2025-09-04 | 7447a93 | Fix Future You Reminder
+ src/pages/Index.tsx                                | 25 +++++++++++++++++++---
+ ...033852_97bdb2c9-57da-48ba-9456-6e622414d188.sql |  2 ++
+ 2 files changed, 24 insertions(+), 3 deletions(-)
+
+2025-09-04 | 08a19d8 | Fix Self-Worth Exercise and Future You Reminder
+ src/components/SelfWorthExercise.tsx | 4 +++-
+ src/pages/Index.tsx                  | 2 +-
+ 2 files changed, 4 insertions(+), 2 deletions(-)
+
+2025-09-04 | 2502bda | Fix Grounding Exercise Steps
+ src/components/GroundingPractice.tsx | 69 +++++++++++++++++++++++++++++++++---
+ src/components/Privacy.tsx           | 13 +++----
+ 2 files changed, 69 insertions(+), 13 deletions(-)
+
+2025-09-03 | 755ba22 | Refine grounding and self-worth exercises
+ src/components/GroundingPractice.tsx | 18 ++++++------------
+ src/components/SelfWorthExercise.tsx | 20 ++++++++------------
+ 2 files changed, 14 insertions(+), 24 deletions(-)
+
+2025-09-03 | 56c62ae | Approve Lovable Tool Use
+ src/components/GroundingPractice.tsx               |  59 +--
+ src/components/MoodCheckIn.tsx                     |  63 ++--
+ src/components/SelfWorthExercise.tsx               | 397 +++++++++++++++++++++
+ src/integrations/supabase/types.ts                 |  38 ++
+ ...034637_9dbf05ba-8b1f-4d66-9591-4600f89b6d1b.sql |  61 ++++
+ 5 files changed, 547 insertions(+), 71 deletions(-)
+
+2025-09-02 | 9ffd2d6 | Approve tool use
+ .../20250902185601_3b5e0f60-426e-4049-9300-25e628cb3585.sql  | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+2025-09-02 | 71d959a | Update tool use approval
+ src/integrations/supabase/types.ts                 | 15 ++++--
+ ...183543_239552ec-35d2-4b17-8981-87536894e828.sql | 58 ++++++++++++++++++++++
+ 2 files changed, 70 insertions(+), 3 deletions(-)
+
+2025-09-02 | f59fdb9 | Fix grounding exercise and privacy page
+ src/components/GroundingPractice.tsx | 34 +++++++++++++++++-----------------
+ src/components/Privacy.tsx           | 16 ++++++++--------
+ 2 files changed, 25 insertions(+), 25 deletions(-)
+
+2025-09-02 | 8aecec0 | Update mood processing options
+ src/components/MoodCheckIn.tsx | 113 ++++++++++++++++++++---------------------
+ 1 file changed, 54 insertions(+), 59 deletions(-)
+
+2025-09-02 | 6de526e | Remove redundant reminder text
+ src/components/AngerProcessing.tsx | 5 -----
+ 1 file changed, 5 deletions(-)
+
+2025-09-02 | 74e6db8 | Update Angry mood component
+ src/components/AngerProcessing.tsx                 | 489 +++++++++++++++++++++
+ src/components/MoodCheckIn.tsx                     |  44 +-
+ src/integrations/supabase/types.ts                 |  56 +++
+ ...151551_4f7c8588-5988-4ba5-b5c3-8154e0c044d1.sql |  72 +++
+ 4 files changed, 657 insertions(+), 4 deletions(-)
+
+2025-09-02 | 28e3a16 | Remove idle pop-ups
+ src/components/BeginJourneyDialog.tsx | 148 ----------------------------------
+ src/pages/Index.tsx                   |  43 ++--------
+ 2 files changed, 8 insertions(+), 183 deletions(-)
+
+2025-09-02 | 5128457 | Update color scheme
+ src/components/MoodCheckIn.tsx    | 4 ++--
+ src/components/QuickPractices.tsx | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+2025-09-02 | 0d4ae1f | Update Touch Area selection
+ src/components/GroundingPractice.tsx | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+2025-09-02 | 0eecb5d | Fix audio experience and links
+ src/components/AudioExperience.tsx | 7 ++++---
+ src/components/MoodCheckIn.tsx     | 4 ++--
+ 2 files changed, 6 insertions(+), 5 deletions(-)
+
+2025-09-02 | 3f18c4c | Fix regulation selection and self-worth prompts
+ src/components/MoodCheckIn.tsx    |  3 ++-
+ src/components/QuickPractices.tsx | 21 +++++++++------------
+ 2 files changed, 11 insertions(+), 13 deletions(-)
+
+2025-09-02 | b56b514 | Fix button handler in MoodCheckIn
+ src/components/MoodCheckIn.tsx | 3 +++
+ 1 file changed, 3 insertions(+)
+
+2025-09-02 | a470dc8 | Fix processing feelings section
+ src/components/MoodCheckIn.tsx | 1 +
+ 1 file changed, 1 insertion(+)
+
+2025-09-02 | 75ada98 | Revert changes to Index page
+ src/pages/Index.tsx | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+2025-09-02 | 68b83df | Update grounding exercise and questionnaire
+ src/components/GroundingPractice.tsx | 2 +-
+ src/pages/Index.tsx                  | 4 +---
+ 2 files changed, 2 insertions(+), 4 deletions(-)
+
+2025-09-02 | 67c2e7f | Update audio and intention features
+ src/components/GroundingPractice.tsx               | 269 +++++++++++++++++++--
+ src/components/QuickPractices.tsx                  |  84 +++++++
+ src/integrations/supabase/types.ts                 |  76 ++++++
+ ...134157_b4894809-7f0e-47b4-9a21-ff40ddc99615.sql | 117 +++++++++
+ 4 files changed, 526 insertions(+), 20 deletions(-)
+
+2025-09-02 | 8b78f67 | Fix mood selection persistence
+ src/hooks/useUserSession.ts | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+2025-09-02 | 8a5c013 | Approve lovable tool use
+ src/components/AffirmationCard.tsx                 |  57 ---
+ src/components/GroundingPractice.tsx               | 516 +++++++++++++++++++++
+ src/components/MoodCheckIn.tsx                     |  95 ++--
+ src/components/QuickPractices.tsx                  |  63 +--
+ src/hooks/useUserSession.ts                        |   2 +-
+ src/integrations/supabase/types.ts                 |  52 +++
+ ...132708_a3ce186c-7f95-46c3-b257-7ca02918d72c.sql |  71 +++
+ 7 files changed, 678 insertions(+), 178 deletions(-)
+
+2025-09-02 | 7b1e15b | Fix audioType state and rendering
+ src/components/AudioExperience.tsx | 26 ++++++++++++++------------
+ 1 file changed, 14 insertions(+), 12 deletions(-)
+
+2025-09-02 | aa5303f | Fix audio experience bugs
+ src/components/AudioExperience.tsx | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+2025-09-02 | ea5013b | Fix Audio Experience bugs
+ src/components/AudioExperience.tsx | 2 +-
+ src/components/MoodCheckIn.tsx     | 1 -
+ 2 files changed, 1 insertion(+), 2 deletions(-)
+
+2025-09-02 | f827bd1 | Fix intention and audio glitches
+ src/components/AffirmationCard.tsx                 |  6 +-
+ src/components/AudioExperience.tsx                 |  6 +-
+ src/components/BeginJourneyDialog.tsx              |  8 +-
+ src/components/VisionBoard.tsx                     | 32 ++++----
+ src/hooks/useIntentions.tsx                        | 85 ++++++++++++++++++++++
+ src/hooks/useUserSession.ts                        | 12 +--
+ src/integrations/supabase/types.ts                 | 30 +++++++-
+ src/pages/Index.tsx                                | 25 ++++---
+ ...042133_1cf3eb3c-08e8-4289-945c-d09c07dfbb48.sql | 51 +++++++++++++
+ 9 files changed, 206 insertions(+), 49 deletions(-)
+
+2025-09-02 | 1fbc88d | Fix music selection display
+ src/components/AudioExperience.tsx | 168 +++++++++++++++++++------------------
+ 1 file changed, 86 insertions(+), 82 deletions(-)
+
+2025-09-02 | 8bed382 | Refine music selections
+ src/components/AudioExperience.tsx | 144 ++++++++++++++++++-------------------
+ 1 file changed, 72 insertions(+), 72 deletions(-)
+
+2025-09-02 | 4a25dfa | Update audio experiences
+ src/components/AudioExperience.tsx | 126 ++++++++++++++++++++++++++++++-------
+ 1 file changed, 102 insertions(+), 24 deletions(-)
+
+2025-09-02 | 7054a17 | Fix intention section and music categories
+ src/components/AffirmationCard.tsx | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+2025-09-02 | a98e369 | Fix intention section and UI elements
+ src/components/AffirmationCard.tsx | 77 ++++++++++++++++++++------------------
+ src/components/AudioExperience.tsx | 18 +++++----
+ src/components/HeroSection.tsx     |  6 ---
+ 3 files changed, 51 insertions(+), 50 deletions(-)
+
+2025-09-02 | 393e1e5 | Approve Lovable tool use
+ src/components/BeginJourneyDialog.tsx                        |  9 ++++++---
+ src/hooks/useUserSession.ts                                  | 12 +++++++++++-
+ src/integrations/supabase/types.ts                           |  3 +++
+ src/pages/Index.tsx                                          |  7 ++++++-
+ .../20250902020326_c9442b85-b61d-4870-80da-462bf127672b.sql  |  3 +++
+ 5 files changed, 29 insertions(+), 5 deletions(-)
+
+2025-09-02 | 9b46e7c | Fix UI responsiveness and intention flow
+ src/components/AffirmationCard.tsx | 99 +++++++++++++++++++-------------------
+ src/components/MoodCheckIn.tsx     | 36 +++++++-------
+ 2 files changed, 68 insertions(+), 67 deletions(-)
+
+2025-09-02 | a748cff | Refactor landing page and auth flow
+ src/components/AffirmationCard.tsx    |  48 ++++++++++--
+ src/components/BeginJourneyDialog.tsx | 143 ++++++++++++++++++++++++++++++++++
+ src/components/HeroSection.tsx        |   9 +--
+ src/components/MoodCheckIn.tsx        |  13 +++-
+ src/pages/Index.tsx                   |  60 ++++++++++++--
+ 5 files changed, 250 insertions(+), 23 deletions(-)
+
+2025-09-01 | 99ae567 | Fix background image path
+ .../e05fea0b-5e24-4a43-a814-e25361e7f34f.png          | Bin 0 -> 1085982 bytes
+ src/assets/tropical-background.jpg                    | Bin 195673 -> 0 bytes
+ src/pages/Index.tsx                                   |   2 +-
+ src/pages/PrivacyPage.tsx                             |   2 +-
+ 4 files changed, 2 insertions(+), 2 deletions(-)
+
+2025-09-01 | 3b29f52 | Revert background change
+ src/assets/tropical-background.jpg | Bin 0 -> 195673 bytes
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+2025-09-01 | 607ef15 | Refactor gendered language
+ src/components/VisionBoard.tsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+2025-09-01 | 41f8971 | Fix selection glitches
+ src/components/MoodCheckIn.tsx    | 10 +++++++++-
+ src/components/QuickPractices.tsx |  4 ++++
+ 2 files changed, 13 insertions(+), 1 deletion(-)
+
+2025-09-01 | 1b52ee1 | Fix 5-4-3-2-1 grounding voice memo
+ src/components/QuickPractices.tsx | 118 ++++++++++++++++++++++++++++----------
+ 1 file changed, 88 insertions(+), 30 deletions(-)
+
+2025-09-01 | b2e916e | Add voice memo functionality
+ src/components/QuickPractices.tsx                  | 319 ++++++++++++++++++++-
+ supabase/functions/voice-memo-choice/index.ts      |  85 ++++++
+ ...225054_1a6ec6f9-c76a-42a5-a7e6-c3266a3c27f5.sql |  25 ++
+ 3 files changed, 421 insertions(+), 8 deletions(-)
+
+2025-09-01 | 0823484 | Add voice memo functionality
+ src/integrations/supabase/types.ts                 | 37 +++++++++++
+ ...224953_fe0b9313-2cd2-4c3f-9ed2-28b47a244374.sql | 73 ++++++++++++++++++++++
+ 2 files changed, 110 insertions(+)
+
+2025-09-01 | 9975068 | Fix background and Quick Practices
+ src/components/AudioExperience.tsx |  68 +++++++++++++---
+ src/components/QuickPractices.tsx  | 161 ++++++++++++++++++++++++++++++++-----
+ src/index.css                      |  30 +++----
+ src/pages/Index.tsx                |   2 +-
+ src/pages/PrivacyPage.tsx          |   2 +-
+ 5 files changed, 217 insertions(+), 46 deletions(-)
+
+2025-09-01 | c2b76d2 | feat: Implement two-pathway design
+ src/App.tsx                        |   2 +
+ src/components/AudioExperience.tsx | 337 +++++++++++++------------------------
+ src/components/MoodCheckIn.tsx     | 274 ++++++++++++++++++++++--------
+ src/components/Privacy.tsx         | 151 +++++++++++++++++
+ src/index.css                      |  89 ++++++----
+ src/pages/Index.tsx                |  30 +++-
+ src/pages/PrivacyPage.tsx          |  21 +++
+ 7 files changed, 567 insertions(+), 337 deletions(-)
+
+2025-09-01 | c03c8ec | Remove Quick Practices section
+ src/pages/Index.tsx | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+2025-09-01 | f5a731d | Fix Audio Experience/Quick Practices
+ src/components/MoodCheckIn.tsx | 8 +++-----
+ 1 file changed, 3 insertions(+), 5 deletions(-)
+
+2025-09-01 | 8b38d52 | Add Guilt/Shame Moods
+ src/components/AudioExperience.tsx | 10 ++++++++++
+ src/components/MoodCheckIn.tsx     |  2 ++
+ 2 files changed, 12 insertions(+)
+
+2025-08-31 | 8c50908 | Add emotion regulation framework
+ src/components/MoodCheckIn.tsx | 162 ++++++++++++++++++++++++++++++++++++++---
+ 1 file changed, 152 insertions(+), 10 deletions(-)
+
+2025-08-31 | ef5e92a | Add grounding practice selection
+ src/components/MoodCheckIn.tsx | 92 +++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 90 insertions(+), 2 deletions(-)
+
+2025-08-31 | 518f74e | Refine crisis mode and soundscapes
+ src/components/AudioExperience.tsx | 52 +++++++++++++++++++++++++++++++++++++-
+ src/components/QuickPractices.tsx  |  2 +-
+ 2 files changed, 52 insertions(+), 2 deletions(-)
+
+2025-08-31 | c54f034 | Fix broken soundscape links
+ src/components/AudioExperience.tsx | 32 ++++++++++++++++----------------
+ 1 file changed, 16 insertions(+), 16 deletions(-)
+
+2025-08-31 | 24e98f3 | feat: Implement Audio Experience
+ src/components/AudioExperience.tsx | 348 +++++++++++++++++++++++++++++++++++++
+ src/components/BinauralAudio.tsx   | 209 ----------------------
+ src/components/MoodCheckIn.tsx     |  17 +-
+ 3 files changed, 353 insertions(+), 221 deletions(-)
+
+2025-08-31 | f598caa | Fix routing for preview
+ src/components/{BinaualAudio.tsx => BinauralAudio.tsx} | 0
+ src/components/MoodCheckIn.tsx                         | 2 +-
+ 2 files changed, 1 insertion(+), 1 deletion(-)
+
+2025-08-30 | df69f23 | Fix database function security
+ src/hooks/useUserSession.ts                        | 91 ++++++++++++++++++++++
+ src/pages/Auth.tsx                                 | 14 +++-
+ src/pages/Index.tsx                                |  6 ++
+ ...041637_fc214948-b7fd-4ddb-ad38-b37dd3e97fd2.sql | 46 +++++++++++
+ 4 files changed, 156 insertions(+), 1 deletion(-)
+
+2025-08-30 | df704c3 | Refactor AI service
+ ...041453_d9a62db5-b917-4193-b9de-1e83da581667.sql | 30 ++++++++++++++++++++++
+ 1 file changed, 30 insertions(+)
+
+2025-08-30 | d05c624 | Implement landing page and mood check-in
+ src/integrations/supabase/types.ts                 | 68 +++++++++++++++++++-
+ ...041232_189fefbd-55df-4c4b-b61e-afcbf7c03fb8.sql | 75 ++++++++++++++++++++++
+ 2 files changed, 142 insertions(+), 1 deletion(-)
+
+2025-08-28 | 24cdec3 | Add Crisis Detection
+ src/components/MoodCheckIn.tsx | 55 +++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 54 insertions(+), 1 deletion(-)
+
+2025-08-19 | 56b97ef | Add AI Edge Function
+ src/App.tsx                         |  27 ++--
+ src/components/AuthButton.tsx       |  69 ++++++++++
+ src/hooks/useAuth.tsx               |  56 +++++++++
+ src/hooks/useInnerAllyAI.tsx        |  60 +++++++++
+ src/pages/Auth.tsx                  | 244 ++++++++++++++++++++++++++++++++++++
+ src/pages/Index.tsx                 |   6 +
+ src/services/aiService.ts           |  77 ++++++++++++
+ supabase/config.toml                |   5 +-
+ supabase/functions/ai-chat/index.ts | 155 +++++++++++++++++++++++
+ 9 files changed, 687 insertions(+), 12 deletions(-)
+
+2025-08-19 | 752f4f9 | Fix security warnings
+ ...180941_a86f8b78-5253-4df0-a1de-354fd6a2a3c7.sql | 49 ++++++++++++++++++++++
+ 1 file changed, 49 insertions(+)
+
+2025-08-19 | e9fa6eb | Add OpenAI integration
+ src/integrations/supabase/types.ts                 | 55 +++++++++++-
+ ...175228_a36fbace-6958-417c-a60f-9086b7b59599.sql | 99 ++++++++++++++++++++++
+ 2 files changed, 153 insertions(+), 1 deletion(-)
+
+2025-08-19 | 2ddb580 | Add Supabase features
+ .env | 3 +++
+ 1 file changed, 3 insertions(+)
+
+2025-08-19 | add7d84 | Connect to Supabase project
+ package-lock.json                   | 253 +++++++++++++++++++++++++++++++++++-
+ package.json                        |   1 +
+ src/integrations/supabase/client.ts |  17 +++
+ src/integrations/supabase/types.ts  | 155 ++++++++++++++++++++++
+ supabase/config.toml                |   1 +
+ 5 files changed, 422 insertions(+), 5 deletions(-)
+
+2025-08-14 | 7815b8e | Iterate on binaural sound
+ src/components/AffirmationCard.tsx |   5 +-
+ src/components/BinaualAudio.tsx    | 209 +++++++++++++++++++++++++++++++++++++
+ src/components/MoodCheckIn.tsx     |  16 +--
+ src/pages/Index.tsx                |   3 +-
+ 4 files changed, 222 insertions(+), 11 deletions(-)
+
+2025-08-14 | d2b69e4 | Add InnerAlly prototype
+ index.html                         |  10 ++--
+ src/assets/hero-healing.jpg        | Bin 0 -> 48247 bytes
+ src/components/AffirmationCard.tsx |  84 +++++++++++++++++++++++++++
+ src/components/HeroSection.tsx     |  73 ++++++++++++++++++++++++
+ src/components/MoodCheckIn.tsx     |  95 +++++++++++++++++++++++++++++++
+ src/components/QuickPractices.tsx  | 113 +++++++++++++++++++++++++++++++++++++
+ src/components/VisionBoard.tsx     |  92 ++++++++++++++++++++++++++++++
+ src/index.css                      |  66 +++++++++++++++-------
+ src/pages/Index.tsx                |  42 ++++++++++++--
+ tailwind.config.ts                 |   7 ++-
+ 10 files changed, 551 insertions(+), 31 deletions(-)
+
+2025-08-14 | 79dfca7 | Use tech stack vite_react_shadcn_ts_20250728_minor
+ .gitignore                            |   24 +
+ README.md                             |   73 +
+ bun.lockb                             |  Bin 0 -> 197327 bytes
+ components.json                       |   20 +
+ eslint.config.js                      |   29 +
+ index.html                            |   24 +
+ package-lock.json                     | 6766 +++++++++++++++++++++++++++++++++
+ package.json                          |   83 +
+ postcss.config.js                     |    6 +
+ public/favicon.ico                    |  Bin 0 -> 7645 bytes
+ public/placeholder.svg                |    1 +
+ public/robots.txt                     |   14 +
+ src/App.css                           |   42 +
+ src/App.tsx                           |   27 +
+ src/components/ui/accordion.tsx       |   56 +
+ src/components/ui/alert-dialog.tsx    |  139 +
+ src/components/ui/alert.tsx           |   59 +
+ src/components/ui/aspect-ratio.tsx    |    5 +
+ src/components/ui/avatar.tsx          |   48 +
+ src/components/ui/badge.tsx           |   36 +
+ src/components/ui/breadcrumb.tsx      |  115 +
+ src/components/ui/button.tsx          |   56 +
+ src/components/ui/calendar.tsx        |   64 +
+ src/components/ui/card.tsx            |   79 +
+ src/components/ui/carousel.tsx        |  260 ++
+ src/components/ui/chart.tsx           |  363 ++
+ src/components/ui/checkbox.tsx        |   28 +
+ src/components/ui/collapsible.tsx     |    9 +
+ src/components/ui/command.tsx         |  153 +
+ src/components/ui/context-menu.tsx    |  198 +
+ src/components/ui/dialog.tsx          |  120 +
+ src/components/ui/drawer.tsx          |  116 +
+ src/components/ui/dropdown-menu.tsx   |  198 +
+ src/components/ui/form.tsx            |  176 +
+ src/components/ui/hover-card.tsx      |   27 +
+ src/components/ui/input-otp.tsx       |   69 +
+ src/components/ui/input.tsx           |   22 +
+ src/components/ui/label.tsx           |   24 +
+ src/components/ui/menubar.tsx         |  234 ++
+ src/components/ui/navigation-menu.tsx |  128 +
+ src/components/ui/pagination.tsx      |  117 +
+ src/components/ui/popover.tsx         |   29 +
+ src/components/ui/progress.tsx        |   26 +
+ src/components/ui/radio-group.tsx     |   42 +
+ src/components/ui/resizable.tsx       |   43 +
+ src/components/ui/scroll-area.tsx     |   46 +
+ src/components/ui/select.tsx          |  158 +
+ src/components/ui/separator.tsx       |   29 +
+ src/components/ui/sheet.tsx           |  131 +
+ src/components/ui/sidebar.tsx         |  761 ++++
+ src/components/ui/skeleton.tsx        |   15 +
+ src/components/ui/slider.tsx          |   26 +
+ src/components/ui/sonner.tsx          |   29 +
+ src/components/ui/switch.tsx          |   27 +
+ src/components/ui/table.tsx           |  117 +
+ src/components/ui/tabs.tsx            |   53 +
+ src/components/ui/textarea.tsx        |   24 +
+ src/components/ui/toast.tsx           |  127 +
+ src/components/ui/toaster.tsx         |   33 +
+ src/components/ui/toggle-group.tsx    |   59 +
+ src/components/ui/toggle.tsx          |   43 +
+ src/components/ui/tooltip.tsx         |   28 +
+ src/components/ui/use-toast.ts        |    3 +
+ src/hooks/use-mobile.tsx              |   19 +
+ src/hooks/use-toast.ts                |  191 +
+ src/index.css                         |  105 +
+ src/lib/utils.ts                      |    6 +
+ src/main.tsx                          |    5 +
+ src/pages/Index.tsx                   |   14 +
+ src/pages/NotFound.tsx                |   27 +
+ src/vite-env.d.ts                     |    1 +
+ tailwind.config.ts                    |   96 +
+ tsconfig.app.json                     |   30 +
+ tsconfig.json                         |   19 +
+ tsconfig.node.json                    |   22 +
+ vite.config.ts                        |   22 +
+ 76 files changed, 12414 insertions(+)

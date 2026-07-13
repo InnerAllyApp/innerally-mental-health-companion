@@ -1,0 +1,76 @@
+* d8ebe38 (HEAD -> main, origin/v0/sophtn22-a35e261b, origin/v0/sophtn22-4bc0cb71, origin/main, origin/HEAD) First Stage: Anchor
+*   97aeb55 Implement Phase 1 SOOTHE Pathway
+|\  
+| * 2790d99 Changes
+|/  
+*   a07d552 Sync Database types
+|\  
+| * 280a330 Changes
+|/  
+* 5400dff Fix text responsiveness and wording
+* 970d904 Adjust pathway alignment
+* 7447a93 Fix Future You Reminder
+* 08a19d8 Fix Self-Worth Exercise and Future You Reminder
+* 2502bda Fix Grounding Exercise Steps
+* 755ba22 Refine grounding and self-worth exercises
+* 56c62ae Approve Lovable Tool Use
+* 9ffd2d6 Approve tool use
+* 71d959a Update tool use approval
+* f59fdb9 Fix grounding exercise and privacy page
+* 8aecec0 Update mood processing options
+* 6de526e Remove redundant reminder text
+* 74e6db8 Update Angry mood component
+* 28e3a16 Remove idle pop-ups
+* 5128457 Update color scheme
+* 0d4ae1f Update Touch Area selection
+* 0eecb5d Fix audio experience and links
+* 3f18c4c Fix regulation selection and self-worth prompts
+* b56b514 Fix button handler in MoodCheckIn
+* a470dc8 Fix processing feelings section
+* 75ada98 Revert changes to Index page
+* 68b83df Update grounding exercise and questionnaire
+* 67c2e7f Update audio and intention features
+* 8b78f67 Fix mood selection persistence
+* 8a5c013 Approve lovable tool use
+* 7b1e15b Fix audioType state and rendering
+* aa5303f Fix audio experience bugs
+* ea5013b Fix Audio Experience bugs
+* f827bd1 Fix intention and audio glitches
+* 1fbc88d Fix music selection display
+* 8bed382 Refine music selections
+* 4a25dfa Update audio experiences
+* 7054a17 Fix intention section and music categories
+* a98e369 Fix intention section and UI elements
+* 393e1e5 Approve Lovable tool use
+* 9b46e7c Fix UI responsiveness and intention flow
+* a748cff Refactor landing page and auth flow
+* 99ae567 Fix background image path
+* 3b29f52 Revert background change
+* 607ef15 Refactor gendered language
+* 41f8971 Fix selection glitches
+* 1b52ee1 Fix 5-4-3-2-1 grounding voice memo
+* b2e916e Add voice memo functionality
+* 0823484 Add voice memo functionality
+* 9975068 Fix background and Quick Practices
+* c2b76d2 feat: Implement two-pathway design
+* c03c8ec Remove Quick Practices section
+* f5a731d Fix Audio Experience/Quick Practices
+* 8b38d52 Add Guilt/Shame Moods
+* 8c50908 Add emotion regulation framework
+* ef5e92a Add grounding practice selection
+* 518f74e Refine crisis mode and soundscapes
+* c54f034 Fix broken soundscape links
+* 24e98f3 feat: Implement Audio Experience
+* f598caa Fix routing for preview
+* df69f23 Fix database function security
+* df704c3 Refactor AI service
+* d05c624 Implement landing page and mood check-in
+* 24cdec3 Add Crisis Detection
+* 56b97ef Add AI Edge Function
+* 752f4f9 Fix security warnings
+* e9fa6eb Add OpenAI integration
+* 2ddb580 Add Supabase features
+* add7d84 Connect to Supabase project
+* 7815b8e Iterate on binaural sound
+* d2b69e4 Add InnerAlly prototype
+* 79dfca7 Use tech stack vite_react_shadcn_ts_20250728_minor

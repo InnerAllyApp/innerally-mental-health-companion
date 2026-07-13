@@ -10,6 +10,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Github, Mail } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { ensureUserSessionOnLogin } from '@/hooks/useUserSession';
+import { track } from '@/lib/analytics/track';
 
 const Auth = () => {
   const [email, setEmail] = useState('');
@@ -47,6 +48,7 @@ const Auth = () => {
 
     try {
       if (type === 'signup') {
+        track('signup_started', { method: 'email' });
         const { error } = await supabase.auth.signUp({
           email,
           password,
@@ -60,17 +62,21 @@ const Auth = () => {
 
         if (error) throw error;
 
+        track('signup_completed', { method: 'email' });
         toast({
           title: "Check your email",
           description: "We've sent you a confirmation link to complete your signup.",
         });
       } else {
+        track('signup_started', { method: 'email' });
         const { error } = await supabase.auth.signInWithPassword({
           email,
           password
         });
 
         if (error) throw error;
+
+        track('signin_completed', { method: 'email' });
 
         // After successful sign-in, fetch user and update session tracking
         const { data: { user } } = await supabase.auth.getUser();
@@ -99,6 +105,7 @@ const Auth = () => {
   const handleSocialAuth = async (provider: 'google' | 'twitter' | 'github') => {
     setLoading(true);
     setError('');
+    track('signup_started', { method: provider });
 
     try {
       const { error } = await supabase.auth.signInWithOAuth({

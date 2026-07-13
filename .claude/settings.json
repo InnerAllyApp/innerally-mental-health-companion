@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./scripts/verify-state.sh)",
+      "Bash(bash /Users/sophnguyen/repos/innerally-mental-health-companion/.claude/skills/innerally-campaign-close-the-gap/scripts/verify-state.sh)"
+    ]
+  }
+}
