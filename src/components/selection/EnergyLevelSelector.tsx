@@ -1,10 +1,16 @@
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSession } from '@/contexts/SessionContext';
 import { EnergyLevel, energyLevelOptions } from '@/lib/pathwayAlgorithm';
+import { track } from '@/lib/analytics/track';
 
 export const EnergyLevelSelector = () => {
   const navigate = useNavigate();
   const { setEnergyLevel, logEvent } = useSession();
+
+  useEffect(() => {
+    track('saw_energy_selector', {});
+  }, []);
 
   const handleSelect = (level: EnergyLevel) => {
     setEnergyLevel(level);

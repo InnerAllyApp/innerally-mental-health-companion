@@ -1,6 +1,8 @@
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSession } from '@/contexts/SessionContext';
 import { BodyLocation, bodyLocationLabels } from '@/lib/pathwayAlgorithm';
+import { track } from '@/lib/analytics/track';
 
 const bodyRegions: { key: BodyLocation; emoji: string }[] = [
   { key: 'head', emoji: '🧠' },
@@ -15,6 +17,10 @@ const bodyRegions: { key: BodyLocation; emoji: string }[] = [
 export const BodyLocationSelector = () => {
   const navigate = useNavigate();
   const { setBodyLocation, logEvent } = useSession();
+
+  useEffect(() => {
+    track('saw_body_selector', {});
+  }, []);
 
   const handleSelect = (location: BodyLocation) => {
     setBodyLocation(location);

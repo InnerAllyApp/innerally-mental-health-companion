@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useSession } from '@/contexts/SessionContext';
+import { trackCrisis } from '@/lib/analytics/crisis';
 import { Button } from '@/components/ui/button';
 
 interface SupportPathProps {
@@ -24,9 +25,10 @@ export const SupportPath = ({ rating }: SupportPathProps) => {
     navigate('/');
   };
 
-  const handleCrisis = async () => {
-    await logEvent('crisis_resources_viewed', { outcome_rating: rating });
-  };
+  // Crisis handlers are intentionally separate — trackCrisis writes to crisis_events
+  // with no user identity attached (see src/lib/analytics/crisis.ts).
+  const handleCall988 = () => { void trackCrisis('988'); };
+  const handleCrisisText = () => { void trackCrisis('crisis_text_line'); };
 
   return (
     <div className="fixed inset-0 flex items-center justify-center px-6 bg-background overflow-y-auto">
@@ -85,7 +87,7 @@ export const SupportPath = ({ rating }: SupportPathProps) => {
 
             <a
               href="tel:988"
-              onClick={handleCrisis}
+              onClick={handleCall988}
               className="block w-full py-3 px-4 bg-destructive text-destructive-foreground rounded-lg text-center font-semibold text-sm hover:bg-destructive/90 transition-colors"
             >
               📞 Call 988
@@ -97,7 +99,7 @@ export const SupportPath = ({ rating }: SupportPathProps) => {
             <div className="pt-2 border-t border-border/50 space-y-2">
               <a
                 href="sms:741741?body=HELLO"
-                onClick={handleCrisis}
+                onClick={handleCrisisText}
                 className="block text-sm text-primary hover:underline text-center"
               >
                 💬 Text "HELLO" to 741741 (Crisis Text Line)
