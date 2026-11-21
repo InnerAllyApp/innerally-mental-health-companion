@@ -40,9 +40,6 @@ export type EventMap = {
   integrate_word_selected: { outcome_word: string };
   success_path_shown: { outcome_rating: number };
   support_path_shown: { outcome_rating: number };
-  nvc_started: { outcome_rating: number };
-  // NB: counts only — raw feeling/need strings are sensitive health data
-  nvc_saved: { outcome_rating: number; selected_feelings_count: number; selected_needs_count: number };
   session_completed: {
     outcome_rating: number;
     outcome_word: string;
@@ -89,7 +86,7 @@ export const ALL_EVENT_NAMES: EventName[] = [
   'engage_started', 'engage_completed',
   'identity_message_viewed', 'integrate_rating_submitted', 'integrate_word_selected',
   'success_path_shown', 'support_path_shown',
-  'nvc_started', 'nvc_saved', 'session_completed',
+  'session_completed',
   'reflect_offered', 'reflect_started', 'reflect_step_completed', 'reflect_voice_memo_recorded',
   'reflect_abandoned', 'reflect_completed', 'reflect_saved', 'reflect_not_saved',
   'audio_load_error', 'visual_only_mode_activated', 'lottie_load_error',

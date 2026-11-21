@@ -18,7 +18,7 @@ insert into public.allowed_event_names (name) values
   ('engage_started'), ('engage_completed'),
   ('identity_message_viewed'), ('integrate_rating_submitted'), ('integrate_word_selected'),
   ('success_path_shown'), ('support_path_shown'),
-  ('nvc_started'), ('nvc_saved'), ('session_completed'),
+  ('session_completed'),
   ('reflect_offered'), ('reflect_started'), ('reflect_step_completed'),
   ('reflect_voice_memo_recorded'), ('reflect_abandoned'), ('reflect_completed'),
   ('reflect_saved'), ('reflect_not_saved'),
