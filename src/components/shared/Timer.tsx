@@ -4,9 +4,11 @@ interface TimerProps {
   durationSeconds: number;
   onComplete: () => void;
   className?: string;
+  /** When true, the countdown holds its current value. */
+  paused?: boolean;
 }
 
-export const Timer = ({ durationSeconds, onComplete, className = '' }: TimerProps) => {
+export const Timer = ({ durationSeconds, onComplete, className = '', paused = false }: TimerProps) => {
   const [remaining, setRemaining] = useState(durationSeconds);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
@@ -16,6 +18,9 @@ export const Timer = ({ durationSeconds, onComplete, className = '' }: TimerProp
       onCompleteRef.current();
       return;
     }
+
+    // Hold the countdown while paused; resumes from the same `remaining` value.
+    if (paused) return;
 
     const interval = setInterval(() => {
       setRemaining(prev => {
@@ -29,7 +34,7 @@ export const Timer = ({ durationSeconds, onComplete, className = '' }: TimerProp
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [remaining]);
+  }, [remaining, paused]);
 
   const minutes = Math.floor(remaining / 60);
   const seconds = remaining % 60;

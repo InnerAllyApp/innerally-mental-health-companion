@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { SessionProvider } from "@/contexts/SessionContext";
 import { AnalyticsErrorBoundary } from "@/lib/analytics/errorBoundary";
+import { OfflineNotice } from "@/components/shared/OfflineNotice";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import SelectBody from "./pages/SelectBody";
@@ -25,6 +26,7 @@ const App = () => (
       <AuthProvider>
         <SessionProvider>
           <TooltipProvider>
+            <OfflineNotice />
             <Toaster />
             <Sonner />
             <BrowserRouter>

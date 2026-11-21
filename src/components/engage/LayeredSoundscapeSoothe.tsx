@@ -1,7 +1,13 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Timer } from '@/components/shared/Timer';
 import { Button } from '@/components/ui/button';
+import { RiveAnimation } from '@/components/shared/RiveAnimation';
+import { PauseToggle } from '@/components/shared/PauseToggle';
 import { useSession } from '@/contexts/SessionContext';
+
+// Path to the Rive scene animation. Currently a downloaded sample; swap for the real
+// soundscape scene .riv (exported from the Rive editor) when ready — no code change needed.
+const SCENE_RIV_SRC = '/rive/sample.riv';
 
 interface LayeredSoundscapeSootheProps {
   onComplete: () => void;
@@ -13,6 +19,7 @@ type SoundLayer = 'rain' | 'thunder' | 'wind' | 'birds';
 export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: LayeredSoundscapeSootheProps) => {
   const [elapsed, setElapsed] = useState(0);
   const [started, setStarted] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [windEnabled, setWindEnabled] = useState(false);
   const [thunderIntensity, setThunderIntensity] = useState<'too_intense' | 'just_right' | 'too_quiet'>('just_right');
   const [selectedFeelings, setSelectedFeelings] = useState<string[]>([]);
@@ -196,9 +203,9 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
     gain.gain.linearRampToValueAtTime(targetVolume, audioCtxRef.current.currentTime + durationSec);
   }, []);
 
-  // Timeline-based layer management
+  // Timeline-based layer management. Paused holds the timeline (and thus audio auto-layering).
   useEffect(() => {
-    if (!started) return;
+    if (!started || paused) return;
     const interval = setInterval(() => {
       setElapsed(prev => {
         const next = prev + 1;
@@ -207,7 +214,15 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
       });
     }, 1000);
     return () => clearInterval(interval);
-  }, [started]);
+  }, [started, paused]);
+
+  // Suspend/resume the audio context so all sound layers stop with the timeline + animation.
+  useEffect(() => {
+    const ctx = audioCtxRef.current;
+    if (!ctx) return;
+    if (paused) void ctx.suspend();
+    else void ctx.resume();
+  }, [paused]);
 
   // Auto-layering based on timeline
   useEffect(() => {
@@ -369,75 +384,36 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
 
   return (
     <div className="fixed inset-0 flex flex-col" style={{ backgroundColor: '#0f1729' }}>
-      {/* Timer */}
-      <div className="absolute top-6 right-6 z-20">
-        <Timer durationSeconds={durationSeconds} onComplete={onComplete} className="text-white/40" />
+      {/* Timer + pause control */}
+      <div className="absolute top-6 right-6 z-20 flex flex-col items-end gap-2">
+        <Timer durationSeconds={durationSeconds} onComplete={onComplete} paused={paused} className="text-white/40" />
+        {elapsed >= 60 && (
+          <PauseToggle paused={paused} onToggle={() => setPaused(p => !p)} />
+        )}
       </div>
 
-      {/* Visual scene */}
+      {/* Visual scene (Rive). Replaces the previous CSS rain/lightning/wind/bird simulations;
+          the procedural Web Audio soundscape and timeline above are unchanged. Falls back to a
+          calm static gradient for reduced-motion / load errors. */}
       <div className="flex-1 relative overflow-hidden">
-        {/* Rain animation */}
-        {activeLayers.has('rain') && (
-          <div className="absolute inset-0 pointer-events-none">
-            {Array.from({ length: 60 }).map((_, i) => (
-              <div
-                key={`rain-${i}`}
-                className="absolute bg-blue-300/20 rounded-full animate-rain-drop"
-                style={{
-                  left: `${Math.random() * 100}%`,
-                  width: '1px',
-                  height: `${10 + Math.random() * 20}px`,
-                  animationDelay: `${Math.random() * 2}s`,
-                  animationDuration: `${0.5 + Math.random() * 0.5}s`,
-                }}
-              />
-            ))}
-          </div>
-        )}
-
-        {/* Lightning flash */}
-        {activeLayers.has('thunder') && (
-          <div className="absolute inset-0 pointer-events-none animate-lightning" />
-        )}
-
-        {/* Wind visual */}
-        {activeLayers.has('wind') && (
-          <div className="absolute inset-0 pointer-events-none">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div
-                key={`wind-${i}`}
-                className="absolute h-px bg-gradient-to-r from-transparent via-white/10 to-transparent animate-wind-streak"
-                style={{
-                  top: `${20 + Math.random() * 60}%`,
-                  width: `${100 + Math.random() * 200}px`,
-                  animationDelay: `${Math.random() * 3}s`,
-                }}
-              />
-            ))}
-          </div>
-        )}
-
-        {/* Bird silhouettes */}
-        {activeLayers.has('birds') && (
-          <div className="absolute inset-0 pointer-events-none">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div
-                key={`bird-${i}`}
-                className="absolute text-white/10 animate-bird-fly text-2xl"
-                style={{
-                  top: `${10 + Math.random() * 30}%`,
-                  animationDelay: `${i * 4}s`,
-                  animationDuration: `${8 + Math.random() * 4}s`,
-                }}
-              >
-                🕊
-              </div>
-            ))}
-          </div>
-        )}
+        <RiveAnimation
+          src={SCENE_RIV_SRC}
+          paused={paused}
+          ariaLabel="A calming weather scene that builds as the soundscape layers in"
+          className="absolute inset-0 w-full h-full"
+          fallback={
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(circle at 50% 40%, rgba(80,120,200,0.25), rgba(15,23,41,0) 70%)',
+              }}
+            />
+          }
+        />
 
         {/* Centered scene description */}
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <div className="text-center text-white/30 text-sm">
             {currentMinute < 2 && 'Listen to the rain...'}
             {currentMinute >= 2 && currentMinute < 4 && 'Thunder joins the rain...'}
