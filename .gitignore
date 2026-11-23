@@ -28,3 +28,6 @@ supabase/.temp/
 
 # Personal Claude Code settings
 .claude/settings.local.json
+
+# One-off repo dumps from July 2026 (not project files)
+innerally-*.txt
