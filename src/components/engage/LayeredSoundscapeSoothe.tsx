@@ -384,10 +384,6 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
               Start soundscape
             </Button>
           </div>
-
-          <p className="text-xs text-muted-foreground mt-3">
-            Your selected feelings/needs will show up in the Integrate step.
-          </p>
         </div>
       </div>
     );
