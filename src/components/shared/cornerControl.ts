@@ -11,6 +11,13 @@ import { cn } from '@/lib/utils';
  */
 export type CornerControlTone = 'onDark' | 'onTheme';
 
+/**
+ * Top offset for corner controls: 24px normally, pushed down by the offline banner's height
+ * while it's showing. OfflineNotice sets --offline-banner-h on <html> (0px when online), so
+ * the banner never covers Step away or Pause.
+ */
+export const CORNER_TOP = 'top-[calc(1.5rem+var(--offline-banner-h,0px))]';
+
 export const cornerControlClass = (tone: CornerControlTone, className?: string) =>
   cn(
     'inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full px-4',

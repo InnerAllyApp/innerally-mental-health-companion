@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSession } from '@/contexts/SessionContext';
-import { cornerControlClass, type CornerControlTone } from '@/components/shared/cornerControl';
+import { CORNER_TOP, cornerControlClass, type CornerControlTone } from '@/components/shared/cornerControl';
 
 interface StepAwayProps {
   /** Corner-control styling for the screen's background. */
@@ -73,7 +73,7 @@ export const StepAway = ({ tone, onOpenChange }: StepAwayProps) => {
         ref={triggerRef}
         type="button"
         onClick={() => setPanelOpen(true)}
-        className={cornerControlClass(tone, 'fixed left-6 top-6 z-[55]')}
+        className={cornerControlClass(tone, `fixed left-6 z-[55] ${CORNER_TOP}`)}
       >
         Step away
       </button>
@@ -83,7 +83,8 @@ export const StepAway = ({ tone, onOpenChange }: StepAwayProps) => {
           role="dialog"
           aria-modal="true"
           aria-labelledby="step-away-heading"
-          className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-background px-6 py-10"
+          // Top padding grows with the offline banner so the panel's content stays below it.
+          className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-background px-6 pb-10 pt-[calc(2.5rem+var(--offline-banner-h,0px))]"
         >
           <div className="w-full max-w-sm space-y-8 text-center">
             <h2

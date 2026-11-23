@@ -17,6 +17,8 @@ Measurements are in CSS pixels from the viewport edge, and they hold at every sc
 | **Anchor, lower band** | 80–180 px above the bottom edge, full width | — | The opening instruction text, which fades out after about 6.5 s |
 | **Engage, bottom-left** | Bottom-left corner | 320 × 56 px | The layer chips (rain, thunder, wind, birds) |
 
+**While offline**, a banner appears across the top of the screen and both corner controls move down by its height (about 70–110 px, depending on screen width). Treat the top corners as clear down to **200 px** to cover that case.
+
 **Inside a safe zone the art must be:**
 - **Dark and low-detail**, with no bright flame tips, lightning, sky highlights or high-contrast edges. The corner controls are white text on a translucent white pill, so the art behind them needs to stay dark (roughly below 30 % luminance) for the labels to stay readable.
 - **Still or very slow.** Nothing should move in a way that draws the eye to a corner.

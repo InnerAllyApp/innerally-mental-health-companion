@@ -4,6 +4,7 @@ import { RiveAnimation } from '@/components/shared/RiveAnimation';
 import { PauseToggle } from '@/components/shared/PauseToggle';
 import { PausedNotice } from '@/components/shared/PausedNotice';
 import { StepAway } from '@/components/shared/StepAway';
+import { CORNER_TOP } from '@/components/shared/cornerControl';
 import { useAudioFreeze } from '@/hooks/useAudioFreeze';
 
 interface FireGazingProps {
@@ -95,7 +96,7 @@ export const FireGazing = ({ onComplete, durationSeconds = 180 }: FireGazingProp
 
       {/* Corner controls, visible from the first second. Safe zones: docs/rive-asset-contract.md */}
       <StepAway tone="onDark" onOpenChange={setStepAwayOpen} />
-      <PauseToggle paused={paused} onToggle={() => setPaused(p => !p)} className="absolute right-6 top-6 z-20" />
+      <PauseToggle paused={paused} onToggle={() => setPaused(p => !p)} className={`absolute right-6 z-20 ${CORNER_TOP}`} />
 
       {paused && !stepAwayOpen && <PausedNotice />}
 

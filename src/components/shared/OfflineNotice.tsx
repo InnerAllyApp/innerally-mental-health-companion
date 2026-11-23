@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+
+/** CSS variable the corner controls read so the banner never covers Step away or Pause. */
+const BANNER_HEIGHT_VAR = '--offline-banner-h';
 
 /**
  * Global banner shown whenever the device is offline. Because core features (auth, AI,
@@ -25,10 +28,31 @@ export const OfflineNotice = () => {
     };
   }, []);
 
+  // Publish the banner's live height (0px when hidden) so corner controls sit below it.
+  // ResizeObserver keeps it right when the text wraps differently on rotation or resize.
+  const bannerRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const el = bannerRef.current;
+    if (!offline || !el) {
+      root.style.setProperty(BANNER_HEIGHT_VAR, '0px');
+      return;
+    }
+    const publish = () => root.style.setProperty(BANNER_HEIGHT_VAR, `${el.offsetHeight}px`);
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.style.setProperty(BANNER_HEIGHT_VAR, '0px');
+    };
+  }, [offline]);
+
   if (!offline) return null;
 
   return (
     <div
+      ref={bannerRef}
       role="status"
       aria-live="polite"
       className="fixed top-0 inset-x-0 z-[100] bg-card/95 backdrop-blur border-b border-border/60 px-4 py-3 text-center shadow-sm"

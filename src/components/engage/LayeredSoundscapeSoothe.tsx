@@ -5,6 +5,7 @@ import { RiveAnimation } from '@/components/shared/RiveAnimation';
 import { PauseToggle } from '@/components/shared/PauseToggle';
 import { PausedNotice } from '@/components/shared/PausedNotice';
 import { StepAway } from '@/components/shared/StepAway';
+import { CORNER_TOP } from '@/components/shared/cornerControl';
 import { useAudioFreeze } from '@/hooks/useAudioFreeze';
 import { useSession } from '@/contexts/SessionContext';
 
@@ -265,8 +266,9 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
 
   if (!started) {
     return (
-      <div className="fixed inset-0 flex items-center justify-center px-6 pt-24 pb-8" style={{ backgroundColor: '#0f1729' }}>
-        {/* Exit is visible on the setup screen too; pt-24 keeps the card clear of it. */}
+      <div className="fixed inset-0 flex items-center justify-center px-6 pt-[calc(6rem+var(--offline-banner-h,0px))] pb-8" style={{ backgroundColor: '#0f1729' }}>
+        {/* Exit is visible on the setup screen too; the top padding keeps the card clear of it
+            (and of the offline banner when it's showing). */}
         <StepAway tone="onDark" onOpenChange={setStepAwayOpen} />
         <div className="bg-card rounded-2xl p-6 max-w-2xl w-full shadow-xl border border-border/50">
           <h2 className="text-xl font-semibold text-foreground mb-2">Engage: Layered Soundscape</h2>
@@ -400,7 +402,7 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
 
       {/* Corner controls, visible from the first second. Safe zones: docs/rive-asset-contract.md */}
       <StepAway tone="onDark" onOpenChange={setStepAwayOpen} />
-      <PauseToggle paused={paused} onToggle={() => setPaused(p => !p)} className="absolute right-6 top-6 z-20" />
+      <PauseToggle paused={paused} onToggle={() => setPaused(p => !p)} className={`absolute right-6 z-20 ${CORNER_TOP}`} />
 
       {/* Visual scene (Rive). Replaces the previous CSS rain/lightning/wind/bird simulations;
           the procedural Web Audio soundscape and timeline above are unchanged. Falls back to a
