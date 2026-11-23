@@ -3,6 +3,9 @@ import { Timer } from '@/components/shared/Timer';
 import { Button } from '@/components/ui/button';
 import { RiveAnimation } from '@/components/shared/RiveAnimation';
 import { PauseToggle } from '@/components/shared/PauseToggle';
+import { PausedNotice } from '@/components/shared/PausedNotice';
+import { StepAway } from '@/components/shared/StepAway';
+import { useAudioFreeze } from '@/hooks/useAudioFreeze';
 import { useSession } from '@/contexts/SessionContext';
 
 // Path to the Rive scene animation. Currently a downloaded sample; swap for the real
@@ -20,6 +23,7 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
   const [elapsed, setElapsed] = useState(0);
   const [started, setStarted] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [stepAwayOpen, setStepAwayOpen] = useState(false);
   const [windEnabled, setWindEnabled] = useState(false);
   const [thunderIntensity, setThunderIntensity] = useState<'too_intense' | 'just_right' | 'too_quiet'>('just_right');
   const [selectedFeelings, setSelectedFeelings] = useState<string[]>([]);
@@ -71,7 +75,7 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
   };
 
   const handleStart = () => {
-    // Store Engage selections for Integrate (NVC) later.
+    // Record Engage selections on the session (engage_choices).
     addEngageChoice({ minute: 0, prompt: 'add_wind', choice: windEnabled ? 'yes' : 'no' });
     addEngageChoice({ minute: 0, prompt: 'thunder_intensity', choice: thunderIntensity });
     selectedFeelings.forEach(f => addEngageChoice({ minute: 0, prompt: 'feeling', choice: f }));
@@ -83,15 +87,26 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
   };
   
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const masterGainRef = useRef<GainNode | null>(null);
   const gainNodesRef = useRef<Record<string, GainNode>>({});
   const sourcesRef = useRef<Record<string, AudioBufferSourceNode>>({});
   const elapsedRef = useRef(0);
+
+  // Everything holds while paused or while the step-away panel is open.
+  const frozen = paused || stepAwayOpen;
 
   // Initialize Web Audio API with procedural sounds
   useEffect(() => {
     if (!started) return;
     const ctx = new AudioContext();
     audioCtxRef.current = ctx;
+
+    // Master gain: every layer passes through it, so the pause/step-away fade acts on the
+    // whole soundscape without touching the per-layer timeline ramps.
+    const master = ctx.createGain();
+    master.gain.value = 1;
+    master.connect(ctx.destination);
+    masterGainRef.current = master;
 
     // Create procedural rain sound (filtered noise)
     const createNoise = (duration: number) => {
@@ -118,7 +133,7 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
     rainGain.gain.value = 0;
     rainSource.connect(rainFilter);
     rainFilter.connect(rainGain);
-    rainGain.connect(ctx.destination);
+    rainGain.connect(master);
     rainSource.start();
     gainNodesRef.current.rain = rainGain;
     sourcesRef.current.rain = rainSource;
@@ -134,7 +149,7 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
     thunderGain.gain.value = 0;
     thunderSource.connect(thunderFilter);
     thunderFilter.connect(thunderGain);
-    thunderGain.connect(ctx.destination);
+    thunderGain.connect(master);
     thunderSource.start();
     gainNodesRef.current.thunder = thunderGain;
     sourcesRef.current.thunder = thunderSource;
@@ -151,7 +166,7 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
     windGain.gain.value = 0;
     windSource.connect(windFilter);
     windFilter.connect(windGain);
-    windGain.connect(ctx.destination);
+    windGain.connect(master);
     windSource.start();
     gainNodesRef.current.wind = windGain;
     sourcesRef.current.wind = windSource;
@@ -159,7 +174,7 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
     // Birds layer - periodic sine chirps
     const birdsGain = ctx.createGain();
     birdsGain.gain.value = 0;
-    birdsGain.connect(ctx.destination);
+    birdsGain.connect(master);
     gainNodesRef.current.birds = birdsGain;
 
     // Bird chirp generator
@@ -203,9 +218,9 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
     gain.gain.linearRampToValueAtTime(targetVolume, audioCtxRef.current.currentTime + durationSec);
   }, []);
 
-  // Timeline-based layer management. Paused holds the timeline (and thus audio auto-layering).
+  // Timeline-based layer management. Frozen holds the timeline (and thus audio auto-layering).
   useEffect(() => {
-    if (!started || paused) return;
+    if (!started || frozen) return;
     const interval = setInterval(() => {
       setElapsed(prev => {
         const next = prev + 1;
@@ -214,15 +229,10 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
       });
     }, 1000);
     return () => clearInterval(interval);
-  }, [started, paused]);
+  }, [started, frozen]);
 
-  // Suspend/resume the audio context so all sound layers stop with the timeline + animation.
-  useEffect(() => {
-    const ctx = audioCtxRef.current;
-    if (!ctx) return;
-    if (paused) void ctx.suspend();
-    else void ctx.resume();
-  }, [paused]);
+  // Fade all sound layers out (then suspend) when frozen, and back in when continuing.
+  useAudioFreeze(audioCtxRef, masterGainRef, frozen);
 
   // Auto-layering based on timeline
   useEffect(() => {
@@ -255,7 +265,9 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
 
   if (!started) {
     return (
-      <div className="fixed inset-0 flex items-center justify-center px-6 py-8" style={{ backgroundColor: '#0f1729' }}>
+      <div className="fixed inset-0 flex items-center justify-center px-6 pt-24 pb-8" style={{ backgroundColor: '#0f1729' }}>
+        {/* Exit is visible on the setup screen too; pt-24 keeps the card clear of it. */}
+        <StepAway tone="onDark" onOpenChange={setStepAwayOpen} />
         <div className="bg-card rounded-2xl p-6 max-w-2xl w-full shadow-xl border border-border/50">
           <h2 className="text-xl font-semibold text-foreground mb-2">Engage: Layered Soundscape</h2>
           <p className="text-sm text-muted-foreground mb-5">
@@ -380,17 +392,15 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
   }
 
   const currentMinute = Math.floor(elapsed / 60);
-  const progress = Math.min((elapsed / durationSeconds) * 100, 100);
 
   return (
     <div className="fixed inset-0 flex flex-col" style={{ backgroundColor: '#0f1729' }}>
-      {/* Timer + pause control */}
-      <div className="absolute top-6 right-6 z-20 flex flex-col items-end gap-2">
-        <Timer durationSeconds={durationSeconds} onComplete={onComplete} paused={paused} className="text-white/40" />
-        {elapsed >= 60 && (
-          <PauseToggle paused={paused} onToggle={() => setPaused(p => !p)} />
-        )}
-      </div>
+      {/* Internal pacing only: renders nothing. */}
+      <Timer durationSeconds={durationSeconds} onComplete={onComplete} paused={frozen} />
+
+      {/* Corner controls, visible from the first second. Safe zones: docs/rive-asset-contract.md */}
+      <StepAway tone="onDark" onOpenChange={setStepAwayOpen} />
+      <PauseToggle paused={paused} onToggle={() => setPaused(p => !p)} className="absolute right-6 top-6 z-20" />
 
       {/* Visual scene (Rive). Replaces the previous CSS rain/lightning/wind/bird simulations;
           the procedural Web Audio soundscape and timeline above are unchanged. Falls back to a
@@ -398,7 +408,7 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
       <div className="flex-1 relative overflow-hidden">
         <RiveAnimation
           src={SCENE_RIV_SRC}
-          paused={paused}
+          paused={frozen}
           ariaLabel="A calming weather scene that builds as the soundscape layers in"
           className="absolute inset-0 w-full h-full"
           fallback={
@@ -412,23 +422,19 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
           }
         />
 
-        {/* Centered scene description */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className="text-center text-white/30 text-sm">
-            {currentMinute < 2 && 'Listen to the rain...'}
-            {currentMinute >= 2 && currentMinute < 4 && 'Thunder joins the rain...'}
-            {currentMinute >= 5 && currentMinute < 8 && 'The soundscape builds...'}
-            {currentMinute >= 9 && 'Let it all wash over you...'}
+        {/* Centered scene description; replaced by the paused line while paused. */}
+        {paused && !stepAwayOpen ? (
+          <PausedNotice />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div className="text-center text-white/30 text-sm">
+              {currentMinute < 2 && 'Listen to the rain...'}
+              {currentMinute >= 2 && currentMinute < 4 && 'Thunder joins the rain...'}
+              {currentMinute >= 5 && currentMinute < 8 && 'The soundscape builds...'}
+              {currentMinute >= 9 && 'Let it all wash over you...'}
+            </div>
           </div>
-        </div>
-      </div>
-
-      {/* Progress bar */}
-      <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/10">
-        <div
-          className="h-full bg-primary/50 transition-all duration-1000"
-          style={{ width: `${progress}%` }}
-        />
+        )}
       </div>
 
       {/* Active layers indicator */}

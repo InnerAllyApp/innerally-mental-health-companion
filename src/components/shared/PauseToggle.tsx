@@ -1,5 +1,5 @@
 import { Pause, Play } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cornerControlClass } from '@/components/shared/cornerControl';
 
 interface PauseToggleProps {
   paused: boolean;
@@ -8,23 +8,17 @@ interface PauseToggleProps {
 }
 
 /**
- * Subtle pause/resume control for the session screens. Pauses the whole experience
- * (animation + audio + countdown) — the parent owns that state. Styled to match the calm,
- * low-contrast session UI rather than draw attention.
+ * Pause/continue control for the session screens. Pauses the whole experience (animation,
+ * audio fade, pacing timer); the parent owns that state. Labels "Pause" / "Continue" were
+ * approved by S.N. on 2026-11-20.
+ *
+ * The visible label changes with the state, so it is the accessible name on its own.
+ * aria-pressed is deliberately not used: combined with a changing label it makes screen
+ * readers announce contradictions like "Continue, pressed".
  */
 export const PauseToggle = ({ paused, onToggle, className }: PauseToggleProps) => (
-  <button
-    type="button"
-    onClick={onToggle}
-    aria-label={paused ? 'Resume' : 'Pause'}
-    aria-pressed={paused}
-    className={cn(
-      'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium',
-      'text-white/50 hover:text-white/80 bg-white/5 hover:bg-white/10 transition-colors',
-      className,
-    )}
-  >
-    {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
-    {paused ? 'Resume' : 'Pause'}
+  <button type="button" onClick={onToggle} className={cornerControlClass('onDark', className)}>
+    {paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
+    {paused ? 'Continue' : 'Pause'}
   </button>
 );

@@ -3,12 +3,16 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 interface TimerProps {
   durationSeconds: number;
   onComplete: () => void;
-  className?: string;
   /** When true, the countdown holds its current value. */
   paused?: boolean;
 }
 
-export const Timer = ({ durationSeconds, onComplete, className = '', paused = false }: TimerProps) => {
+/**
+ * Internal pacing only: counts down and calls `onComplete`, but renders nothing.
+ * Showing a countdown is a time signal (copy rule 5, risk R7), so S.N. decided on 2026-11-20
+ * that Anchor and Engage don't show one.
+ */
+export const Timer = ({ durationSeconds, onComplete, paused = false }: TimerProps) => {
   const [remaining, setRemaining] = useState(durationSeconds);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
@@ -36,12 +40,5 @@ export const Timer = ({ durationSeconds, onComplete, className = '', paused = fa
     return () => clearInterval(interval);
   }, [remaining, paused]);
 
-  const minutes = Math.floor(remaining / 60);
-  const seconds = remaining % 60;
-
-  return (
-    <div className={`text-sm font-mono opacity-60 ${className}`}>
-      {minutes}:{seconds.toString().padStart(2, '0')}
-    </div>
-  );
+  return null;
 };

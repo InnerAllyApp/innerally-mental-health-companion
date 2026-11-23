@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { StepAway } from '@/components/shared/StepAway';
 
 interface SelfAssessmentProps {
   onRate: (rating: number) => void;
@@ -17,6 +18,7 @@ export const SelfAssessment = ({ onRate }: SelfAssessmentProps) => {
 
   return (
     <div className="fixed inset-0 flex items-center justify-center px-6 bg-background">
+      <StepAway tone="onTheme" />
       <div className="text-center max-w-md w-full">
         <h2 className="text-2xl font-semibold text-foreground mb-2">How do you feel now?</h2>
         <p className="text-sm text-muted-foreground mb-8">Tap a number to rate</p>

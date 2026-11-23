@@ -2,6 +2,9 @@ import { useState, useEffect, useRef } from 'react';
 import { Timer } from '@/components/shared/Timer';
 import { RiveAnimation } from '@/components/shared/RiveAnimation';
 import { PauseToggle } from '@/components/shared/PauseToggle';
+import { PausedNotice } from '@/components/shared/PausedNotice';
+import { StepAway } from '@/components/shared/StepAway';
+import { useAudioFreeze } from '@/hooks/useAudioFreeze';
 
 interface FireGazingProps {
   onComplete: () => void;
@@ -15,8 +18,12 @@ const FIRE_RIV_SRC = '/rive/sample.riv';
 export const FireGazing = ({ onComplete, durationSeconds = 180 }: FireGazingProps) => {
   const [showText, setShowText] = useState(true);
   const [paused, setPaused] = useState(false);
-  const [showPauseControl, setShowPauseControl] = useState(false);
+  const [stepAwayOpen, setStepAwayOpen] = useState(false);
   const audioContextRef = useRef<AudioContext | null>(null);
+  const masterGainRef = useRef<GainNode | null>(null);
+
+  // Everything holds while paused or while the step-away panel is open.
+  const frozen = paused || stepAwayOpen;
 
   // Fade out instruction text after a few seconds
   useEffect(() => {
@@ -24,19 +31,8 @@ export const FireGazing = ({ onComplete, durationSeconds = 180 }: FireGazingProp
     return () => clearTimeout(timer);
   }, []);
 
-  // Reveal the pause control after the first minute.
-  useEffect(() => {
-    const timer = setTimeout(() => setShowPauseControl(true), 60000);
-    return () => clearTimeout(timer);
-  }, []);
-
-  // Suspend/resume the audio when paused so the crackling stops with the animation + timer.
-  useEffect(() => {
-    const ctx = audioContextRef.current;
-    if (!ctx) return;
-    if (paused) void ctx.suspend();
-    else void ctx.resume();
-  }, [paused]);
+  // Fade the crackling out (then suspend) when frozen, and back in when continuing.
+  useAudioFreeze(audioContextRef, masterGainRef, frozen);
 
   // Ambient fire crackling audio (Web Audio API)
   useEffect(() => {
@@ -75,9 +71,15 @@ export const FireGazing = ({ onComplete, durationSeconds = 180 }: FireGazingProp
     const gain = ctx.createGain();
     gain.gain.value = 0.15;
 
+    // Master gain: the pause/step-away fade acts here, leaving the fire's own level alone.
+    const master = ctx.createGain();
+    master.gain.value = 1;
+    masterGainRef.current = master;
+
     source.connect(filter);
     filter.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(master);
+    master.connect(ctx.destination);
     source.start();
 
     return () => {
@@ -88,18 +90,19 @@ export const FireGazing = ({ onComplete, durationSeconds = 180 }: FireGazingProp
 
   return (
     <div className="fixed inset-0 flex flex-col items-center justify-center" style={{ backgroundColor: '#1a1a1a' }}>
-      {/* Timer + pause control - subtle corner placement */}
-      <div className="absolute top-6 right-6 z-10 flex flex-col items-end gap-2">
-        <Timer durationSeconds={durationSeconds} onComplete={onComplete} paused={paused} className="text-white/40" />
-        {showPauseControl && (
-          <PauseToggle paused={paused} onToggle={() => setPaused(p => !p)} />
-        )}
-      </div>
+      {/* Internal pacing only: renders nothing. */}
+      <Timer durationSeconds={durationSeconds} onComplete={onComplete} paused={frozen} />
+
+      {/* Corner controls, visible from the first second. Safe zones: docs/rive-asset-contract.md */}
+      <StepAway tone="onDark" onOpenChange={setStepAwayOpen} />
+      <PauseToggle paused={paused} onToggle={() => setPaused(p => !p)} className="absolute right-6 top-6 z-20" />
+
+      {paused && !stepAwayOpen && <PausedNotice />}
 
       {/* Fire animation (Rive). Falls back to a soft static glow for reduced-motion / load errors. */}
       <RiveAnimation
         src={FIRE_RIV_SRC}
-        paused={paused}
+        paused={frozen}
         ariaLabel="A glowing fire to gaze at while you breathe"
         className="w-full max-w-md h-[60vh]"
         fallback={
