@@ -34,7 +34,7 @@ export const OfflineNotice = () => {
       className="fixed top-0 inset-x-0 z-[100] bg-card/95 backdrop-blur border-b border-border/60 px-4 py-3 text-center shadow-sm"
     >
       <p className="text-sm font-medium text-foreground">
-        You're temporarily offline — the app will reconnect automatically when your connection returns.
+        You're offline for now. The app will reconnect on its own when your connection returns.
       </p>
       <p className="text-xs text-muted-foreground mt-1">
         Need urgent support now? Call or text{' '}
