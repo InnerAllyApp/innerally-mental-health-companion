@@ -2,6 +2,11 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+> [!WARNING]
+> **Do not run `supabase db push` until follow-ups 1–2 (reconciling the May migrations with the live database) are done. Applying them as they are can break session saving.**
+>
+> Follow-up 1: the live `events` and `sessions` tables were created by hand in February. The May migrations use `IF NOT EXISTS`, so they skip those tables, which are still missing columns the code expects. Follow-up 2: the `updated_at` trigger must not be applied until `sessions.updated_at` exists. Details: `supabase/migrations/README.md`.
+
 ## Primary Project
 
 The main codebase is at `repos/innerally-mental-health-companion/` — a React/TypeScript mental health companion app built with Vite, shadcn-ui, Tailwind CSS, and Supabase.
