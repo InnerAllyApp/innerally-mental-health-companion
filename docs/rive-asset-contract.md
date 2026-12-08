@@ -38,7 +38,18 @@ Measurements are in CSS pixels from the viewport edge, and they hold at every sc
 - **No flashing:** nothing may flash more than 3 times in any one-second period (WCAG 2.3.1). Lightning on Engage should glow or swell, not strobe.
 - **Breathing cadence:** the fire on Anchor is the breathing cue. The previous animation used a **5-second** expand/contract cycle. Changing the cadence is a timing change on a regulation surface, so it needs a safety audit and S.N.'s approval (safety-audit playbook).
 - **Reduced motion:** with `prefers-reduced-motion` on, the animation doesn't play and a static gradient is shown instead, so a scene must never be needed to understand the screen.
-- **Layer build-up:** the Engage scene should follow the audio timeline (rain from the start, thunder at 2 min, wind at 4 min if chosen, birds at 5 min) without abrupt visual jumps.
+- **Layer build-up:** the Engage scene should follow the audio timeline (rain from the start, thunder at 2 min unless "No thunder" was chosen, wind at 4 min if chosen, birds at 5 min) without abrupt visual jumps.
+
+## 3a. Scene inputs (Engage)
+
+The Engage scene takes **start-time inputs only**, all chosen on the setup screen before the scene begins:
+
+| Input | Values | Effect |
+|---|---|---|
+| Wind | on / off | Wind layer joins at 4 min when on |
+| Thunder level | `none` / `low` / `full` ("No thunder" / "A low rumble" / "A full rumble"; default `low`) | `none` skips thunder entirely, with no lightning, glow or rumble visuals; `low` and `full` differ in audio volume (0.04 / 0.15), and the visuals may scale with them |
+
+**There are no mid-scene choice states.** The scene never asks the user to decide anything once it's running, and the art must not include prompts, choice screens or anything that looks like one. The only controls during the scene are Step away and Pause. If these inputs are ever wired into a state machine, record the state machine and input names here (see §5).
 
 ## 4. Sound
 

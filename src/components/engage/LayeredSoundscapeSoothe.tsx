@@ -20,67 +20,31 @@ interface LayeredSoundscapeSootheProps {
 
 type SoundLayer = 'rain' | 'thunder' | 'wind' | 'birds';
 
+// Thunder is chosen once, before the scene starts. 'none' skips the thunder layer entirely.
+type ThunderLevel = 'none' | 'low' | 'full';
+const THUNDER_VOLUME: Record<ThunderLevel, number> = { none: 0, low: 0.04, full: 0.15 };
+const THUNDER_OPTIONS: { value: ThunderLevel; label: string }[] = [
+  { value: 'none', label: 'No thunder' },
+  { value: 'low', label: 'A low rumble' },
+  { value: 'full', label: 'A full rumble' },
+];
+
 export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: LayeredSoundscapeSootheProps) => {
   const [elapsed, setElapsed] = useState(0);
   const [started, setStarted] = useState(false);
   const [paused, setPaused] = useState(false);
   const [stepAwayOpen, setStepAwayOpen] = useState(false);
   const [windEnabled, setWindEnabled] = useState(false);
-  const [thunderIntensity, setThunderIntensity] = useState<'too_intense' | 'just_right' | 'too_quiet'>('just_right');
-  const [selectedFeelings, setSelectedFeelings] = useState<string[]>([]);
-  const [selectedNeeds, setSelectedNeeds] = useState<string[]>([]);
+  const [thunderLevel, setThunderLevel] = useState<ThunderLevel>('low');
   const [activeLayers, setActiveLayers] = useState<Set<SoundLayer>>(new Set());
   const { addEngageChoice } = useSession();
 
-  const thunderTargetVolume = thunderIntensity === 'too_intense'
-    ? 0.04
-    : thunderIntensity === 'too_quiet'
-      ? 0.25
-      : 0.15;
-
-  const feelingOptions = [
-    'Calm',
-    'Grounded',
-    'Overwhelmed',
-    'Anxious',
-    'Numb',
-    'Sad',
-    'Frustrated',
-    'Hopeful',
-    'Tender',
-  ] as const;
-
-  const needOptions = [
-    'Safety',
-    'Rest',
-    'Support',
-    'Comfort',
-    'Clarity',
-    'Connection',
-    'Control',
-    'Reassurance',
-    'Space',
-  ] as const;
-
-  const MAX_FEELINGS = 3;
-  const MAX_NEEDS = 3;
-
-  const toggleMultiSelect = (
-    current: string[],
-    value: string,
-    max: number,
-  ) => {
-    if (current.includes(value)) return current.filter(v => v !== value);
-    if (current.length >= max) return current;
-    return [...current, value];
-  };
+  const thunderTargetVolume = THUNDER_VOLUME[thunderLevel];
 
   const handleStart = () => {
-    // Record Engage selections on the session (engage_choices).
+    // Record Engage start-time inputs on the session (engage_choices).
     addEngageChoice({ minute: 0, prompt: 'add_wind', choice: windEnabled ? 'yes' : 'no' });
-    addEngageChoice({ minute: 0, prompt: 'thunder_intensity', choice: thunderIntensity });
-    selectedFeelings.forEach(f => addEngageChoice({ minute: 0, prompt: 'feeling', choice: f }));
-    selectedNeeds.forEach(n => addEngageChoice({ minute: 0, prompt: 'need', choice: n }));
+    addEngageChoice({ minute: 0, prompt: 'thunder_level', choice: thunderLevel });
 
     setStarted(true);
     setElapsed(0);
@@ -245,8 +209,8 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
       setActiveLayers(prev => new Set([...prev, 'rain']));
     }
 
-    // 2-4 min: Thunder fades in
-    if (elapsed === 120) {
+    // 2-4 min: Thunder fades in (skipped when "No thunder" was chosen)
+    if (elapsed === 120 && thunderLevel !== 'none') {
       fadeLayer('thunder', thunderTargetVolume, 3);
       setActiveLayers(prev => new Set([...prev, 'thunder']));
     }
@@ -262,7 +226,7 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
       fadeLayer('birds', 0.08, 3);
       setActiveLayers(prev => new Set([...prev, 'birds']));
     }
-  }, [elapsed, started, fadeLayer, thunderTargetVolume, windEnabled]);
+  }, [elapsed, started, fadeLayer, thunderLevel, thunderTargetVolume, windEnabled]);
 
   if (!started) {
     return (
@@ -273,7 +237,7 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
         <div className="bg-card rounded-2xl p-6 max-w-2xl w-full shadow-xl border border-border/50">
           <h2 className="text-xl font-semibold text-foreground mb-2">Engage: Layered Soundscape</h2>
           <p className="text-sm text-muted-foreground mb-5">
-            build out the scene of your environment with elements like wind, birds and other objects. Select the desired elements and select the feeling that's associated what the emotions that arise in your body. Make the best educated guess, it doesn't have to be perfect.
+            Pick the sounds that feel right. There's no wrong choice.
           </p>
 
           <div className="space-y-6">
@@ -292,95 +256,25 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
                 </div>
               </div>
               <div className="mt-4">
-                <p className="text-sm font-medium text-foreground mb-2">Thunder intensity</p>
+                <p className="text-sm font-medium text-foreground mb-2">Thunder</p>
                 <div className="flex flex-wrap gap-2">
-                  <Button
-                    onClick={() => setThunderIntensity('too_intense')}
-                    variant={thunderIntensity === 'too_intense' ? undefined : 'outline'}
-                    className="px-4"
-                  >
-                    Too intense
-                  </Button>
-                  <Button
-                    onClick={() => setThunderIntensity('just_right')}
-                    variant={thunderIntensity === 'just_right' ? undefined : 'outline'}
-                    className="px-4"
-                  >
-                    Just right
-                  </Button>
-                  <Button
-                    onClick={() => setThunderIntensity('too_quiet')}
-                    variant={thunderIntensity === 'too_quiet' ? undefined : 'outline'}
-                    className="px-4"
-                  >
-                    Too quiet
-                  </Button>
+                  {THUNDER_OPTIONS.map(({ value, label }) => (
+                    <Button
+                      key={value}
+                      onClick={() => setThunderLevel(value)}
+                      variant={thunderLevel === value ? undefined : 'outline'}
+                      className="px-4"
+                    >
+                      {label}
+                    </Button>
+                  ))}
                 </div>
-              </div>
-            </div>
-
-            <div>
-              <p className="text-sm font-medium text-foreground mb-2">
-                Feelings (pick up to {MAX_FEELINGS})
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {feelingOptions.map(f => {
-                  const selected = selectedFeelings.includes(f);
-                  return (
-                    <Button
-                      key={f}
-                      onClick={() => setSelectedFeelings(prev => toggleMultiSelect(prev, f, MAX_FEELINGS))}
-                      variant={selected ? undefined : 'outline'}
-                      className="px-3"
-                    >
-                      {f}
-                    </Button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div>
-              <p className="text-sm font-medium text-foreground mb-2">
-                Needs (pick up to {MAX_NEEDS})
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {needOptions.map(n => {
-                  const selected = selectedNeeds.includes(n);
-                  return (
-                    <Button
-                      key={n}
-                      onClick={() => setSelectedNeeds(prev => toggleMultiSelect(prev, n, MAX_NEEDS))}
-                      variant={selected ? undefined : 'outline'}
-                      className="px-3"
-                    >
-                      {n}
-                    </Button>
-                  );
-                })}
               </div>
             </div>
           </div>
 
-          <div className="mt-6 flex gap-3">
-            <Button
-              variant="outline"
-              className="flex-1"
-              onClick={() => {
-                // If the user doesn't know what to choose, still let them start.
-                setWindEnabled(false);
-                setThunderIntensity('just_right');
-                setSelectedFeelings(['Calm']);
-                setSelectedNeeds(['Safety']);
-              }}
-            >
-              Suggest for me
-            </Button>
-            <Button
-              className="flex-1"
-              onClick={handleStart}
-              disabled={selectedFeelings.length === 0 || selectedNeeds.length === 0 || selectedFeelings.length > MAX_FEELINGS || selectedNeeds.length > MAX_NEEDS}
-            >
+          <div className="mt-6 flex">
+            <Button className="flex-1" onClick={handleStart}>
               Start soundscape
             </Button>
           </div>
@@ -426,8 +320,8 @@ export const LayeredSoundscapeSoothe = ({ onComplete, durationSeconds = 720 }: L
         ) : (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <div className="text-center text-white/30 text-sm">
-              {currentMinute < 2 && 'Listen to the rain...'}
-              {currentMinute >= 2 && currentMinute < 4 && 'Thunder joins the rain...'}
+              {(currentMinute < 2 || (thunderLevel === 'none' && currentMinute < 4)) && 'Listen to the rain...'}
+              {thunderLevel !== 'none' && currentMinute >= 2 && currentMinute < 4 && 'Thunder joins the rain...'}
               {currentMinute >= 5 && currentMinute < 8 && 'The soundscape builds...'}
               {currentMinute >= 9 && 'Let it all wash over you...'}
             </div>
